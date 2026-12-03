@@ -2,6 +2,8 @@
 
 A medieval tower defence game that runs in the browser. It is a single HTML file with no build step and no dependencies.
 
+**▶ Play online: https://hszm.github.io/tower-defense/**
+
 The Black Prince marches on the castle in fifteen waves: bandits, mercenaries, mounted raiders, armoured knights, battering rams and, at the end, the Prince himself. Build towers along the road, upgrade them, and don't let the walls fall.
 
 ![Gameplay (English)](screenshots/gameplay-en.png)
@@ -77,7 +79,9 @@ A Fekete Herceg serege tizenöt hullámban vonul Bércvár ellen: útonállók, 
 
 ### Indítás
 
-Nyisd meg az `index.html` fájlt egy böngészőben. Helyi fájlként megnyitva a játék magyarul indul.
+Online játék: **https://hszm.github.io/tower-defense/** (angolul indul, a magyar zászlóval átváltható).
+
+Letöltve elég megnyitni az `index.html` fájlt egy böngészőben. Helyi fájlként megnyitva a játék magyarul indul.
 
 ### Mit tud?
 
