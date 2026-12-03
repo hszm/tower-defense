@@ -1,0 +1,2571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Várvédők</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: a war table. The battlefield sits in an oak frame, the parchment order sheet beside it (stacked below on phones). Single dark look on purpose. */
+:root{
+  --oak:#1f1610; --oak-2:#2e2118; --oak-3:#4b3523; --oak-line:#6b4e33;
+  --parchment:#ecdfbf; --parchment-2:#dfcfa6; --parchment-3:#c6b081;
+  --ink:#2a1f16; --ink-soft:#6b5541;
+  --gold:#e3ab3f; --gold-deep:#8f620f; --blood:#a5312a; --blood-deep:#5e1a15; --moss:#4f6e2a;
+  --display:"Alegreya SC","Palatino Linotype",Palatino,Georgia,serif;
+  --body:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background-color:var(--oak);background-image:radial-gradient(ellipse at 50% -10%,#3b2a1b 0%,rgba(31,22,16,0) 65%);background-repeat:no-repeat;color:var(--parchment);font-family:var(--body);font-size:15px;line-height:1.4;min-height:100%}
+.wrap{max-width:1220px;margin:0 auto;padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px}
+.brand h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,4.2vw,44px);letter-spacing:.02em;margin:0;line-height:.95;color:var(--gold);text-shadow:0 2px 0 #000}
+.brand p{margin:4px 0 0;color:var(--parchment-3);font-size:14px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{display:flex;align-items:center;gap:9px;background:var(--oak-2);border:1px solid var(--oak-line);border-radius:4px;padding:6px 12px 6px 10px;min-width:104px}
+.stat svg{width:22px;height:22px;flex:none}
+.stat span{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--parchment-3);display:block;line-height:1.1}
+.stat b{font-family:var(--display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums;line-height:1;display:block}
+.stat.warn b{color:#ff8a6e}
+.topr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.langs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.lang{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:3px 7px 3px 4px;border:1px solid var(--oak-line);border-radius:3px;background:var(--oak-2);color:var(--parchment-3);font:700 11.5px/1 var(--body);letter-spacing:.06em;cursor:pointer}
+.lang svg{width:21px;height:14px;display:block;flex:none;border-radius:1px;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.lang:hover{color:var(--parchment);border-color:var(--parchment-3)}
+.lang[aria-pressed="true"]{color:var(--gold);border-color:var(--gold);background:#3a2a1b}
+.lang:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sheet-top{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.langs.light .lang{background:var(--parchment-2);border-color:#a58d63;color:var(--ink-soft)}
+.langs.light .lang:hover{background:var(--parchment-3);color:var(--ink)}
+.langs.light .lang[aria-pressed="true"]{background:var(--ink);border-color:#000;color:var(--parchment)}
+.langs.light .lang:focus-visible{outline-color:var(--blood)}
+
+.board{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:14px;align-items:start}
+.stage{position:relative;border:7px solid var(--oak-3);outline:1px solid #000;border-radius:5px;background:#3f5f27;box-shadow:0 12px 32px rgba(0,0,0,.55),inset 0 0 0 1px var(--oak-line);min-width:0}
+#cv{display:block;width:100%;height:auto;aspect-ratio:5/3;touch-action:manipulation;cursor:pointer}
+#cv.building{cursor:crosshair}
+
+.panel{background:var(--parchment);color:var(--ink);border-radius:3px;padding:14px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 28px rgba(0,0,0,.5);background-image:radial-gradient(ellipse at 20% 0%,rgba(255,250,235,.55),rgba(255,250,235,0) 60%),radial-gradient(ellipse at 100% 100%,rgba(150,110,50,.18),rgba(150,110,50,0) 60%);min-width:0}
+.panel h3{font-family:var(--display);font-weight:700;font-size:16px;margin:0 0 7px;letter-spacing:.04em;color:var(--ink-soft)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.btn{font:600 14px/1.15 var(--body);border:1px solid #8a7150;background:var(--parchment-2);color:var(--ink);border-radius:3px;padding:8px 9px;cursor:pointer;min-height:36px}
+.btn:hover:not([disabled]){background:var(--parchment-3)}
+.btn:focus-visible,.tbtn:focus-visible,.mapcard:focus-visible{outline:2px solid var(--blood);outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn-primary{grid-column:1/-1;background:var(--blood);color:#fbefd5;border-color:var(--blood-deep);font-family:var(--display);font-weight:700;font-size:18px;padding:10px;letter-spacing:.02em}
+.btn-primary:hover:not([disabled]){background:#8c2822}
+.btn-primary small{display:block;font-family:var(--body);font-size:12px;font-weight:500;opacity:.85;letter-spacing:0}
+
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tbtn{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:7px;text-align:left;padding:5px 7px 5px 4px;border:1px solid #8a7150;background:var(--parchment-2);color:var(--ink);border-radius:3px;cursor:pointer;font-family:var(--body);position:relative}
+.tbtn:hover{background:var(--parchment-3)}
+.tbtn canvas{width:40px;height:40px;display:block}
+.tbtn .nm{font-weight:700;font-size:13.5px;line-height:1.1;display:block;hyphens:auto;overflow-wrap:anywhere}
+.tbtn .cost{font-size:13px;color:var(--gold-deep);font-weight:800;font-variant-numeric:tabular-nums}
+.tbtn .k{position:absolute;top:3px;right:5px;font-size:10.5px;color:var(--ink-soft);font-weight:700}
+.tbtn.sel{background:var(--ink);color:var(--parchment);border-color:#000}
+.tbtn.sel .cost{color:var(--gold)}
+.tbtn.sel .k{color:var(--parchment-3)}
+.tbtn.poor .cost{color:var(--blood)}
+.tbtn.poor canvas{opacity:.55}
+
+.info{border-top:1px solid #b89f72;border-bottom:1px solid #b89f72;padding-block:12px;min-height:168px;display:flex;flex-direction:column;gap:8px}
+.info h3{margin:0;color:var(--ink);font-size:18px}
+.info p{margin:0;font-size:14px;color:#3d2f22}
+.ihead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lvl{font-family:var(--display);font-weight:700;color:var(--gold-deep);font-size:14px}
+.st{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:13.5px}
+.st dt{color:var(--ink-soft)}
+.st dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.st dd i{font-style:normal;color:var(--moss);font-weight:800}
+.modes{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.modes span{font-size:12.5px;color:var(--ink-soft);margin-right:2px}
+.modes .btn{padding:4px 8px;min-height:28px;font-size:12.5px}
+.modes .btn[aria-pressed="true"]{background:var(--ink);color:var(--parchment);border-color:#000}
+.iacts{display:flex;gap:6px;flex-wrap:wrap}
+.iacts .btn{flex:1 1 auto}
+.maxed{font-size:13px;color:var(--moss);font-weight:700;align-self:center;flex:1}
+.hint{font-size:13px!important;color:var(--ink-soft)!important}
+.kills{font-size:13px!important}
+
+.scout{display:flex;flex-direction:column;gap:4px}
+.erow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:13.5px}
+.erow canvas{width:30px;height:30px;display:block}
+.erow .en b{display:block;line-height:1.1}
+.erow .en span{font-size:12px;color:var(--ink-soft)}
+.erow .n{font-family:var(--display);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.keys{margin:0;font-size:12px;color:var(--ink-soft)}
+.keys kbd{font:700 11px var(--body);border:1px solid #a58d63;border-bottom-width:2px;border-radius:3px;padding:0 4px;background:var(--parchment-2)}
+
+.ov{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(18,12,8,.72);overflow:auto;border-radius:4px}
+.sheet{background:var(--parchment);color:var(--ink);max-width:780px;width:100%;margin:auto;border-radius:3px;padding:22px 24px;box-shadow:0 16px 50px rgba(0,0,0,.7);border:1px solid var(--parchment-3);background-image:radial-gradient(ellipse at 15% 0%,rgba(255,250,235,.6),rgba(255,250,235,0) 55%),radial-gradient(ellipse at 100% 100%,rgba(140,100,40,.22),rgba(140,100,40,0) 60%);display:flex;flex-direction:column;gap:12px}
+.eyebrow{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:var(--blood);font-weight:800}
+.sheet h2{font-family:var(--display);font-weight:800;font-size:clamp(22px,3vw,30px);line-height:1.05;margin:0;text-wrap:balance}
+.sheet p{margin:0;max-width:62ch;color:#3d2f22}
+#ovStart .sheet{max-height:100%}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));align-content:start;gap:8px;flex:1 1 auto;min-height:150px;overflow-y:auto;padding:3px;margin:-3px;scrollbar-color:#a58d63 transparent}
+.mapcard{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--parchment-2);border:2px solid #a58d63;border-radius:3px;padding:5px;cursor:pointer;color:var(--ink);font-family:var(--body);min-width:0}
+.mapcard:hover{background:#efe2c2}
+.mapcard canvas{width:100%;height:auto;aspect-ratio:5/3;display:block;border:1px solid #5b4630}
+.mapcard b{font-family:var(--display);font-size:14px;line-height:1.05;overflow-wrap:anywhere}
+.mapcard b span{color:var(--ink-soft)}
+.mapcard b span.mn{color:inherit}
+.mapcard .meta{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-size:11.5px;line-height:1.2}
+.mapcard .diff{letter-spacing:.06em;color:var(--blood)}
+.mapcard .done{color:var(--gold-deep);font-weight:800;font-variant-numeric:tabular-nums}
+.mapcard[aria-pressed="true"]{border-color:var(--blood);background:#f6ebcf;box-shadow:0 0 0 2px var(--blood) inset}
+.mapinfo{background:var(--parchment-2);border:1px solid #b89f72;border-radius:3px;padding:8px 11px;display:flex;flex-direction:column;gap:2px;font-size:14px;color:#3d2f22}
+.mapinfo .mh{font-family:var(--display);font-weight:800;font-size:18px;color:var(--ink);line-height:1.1}
+.mapinfo .ms{font-size:12.5px;color:var(--ink-soft)}
+.mapinfo .mb{font-size:12.5px;color:var(--gold-deep);font-weight:700}
+.levelbox{display:flex;flex-direction:column;gap:5px}
+.lvl-label{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);font-weight:800}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lvlbtn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:6px 9px;border:1px solid #8a7150;background:var(--parchment-2);color:var(--ink);border-radius:3px;cursor:pointer;font-family:var(--body);min-width:0}
+.lvlbtn b{font-family:var(--display);font-size:15px;line-height:1.1}
+.lvlbtn span{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.lvlbtn:hover{background:var(--parchment-3)}
+.lvlbtn[aria-pressed="true"]{background:var(--ink);color:var(--parchment);border-color:#000}
+.lvlbtn[aria-pressed="true"] span{color:var(--parchment-3)}
+.lvlbtn:focus-visible{outline:2px solid var(--blood);outline-offset:2px}
+.lvl-desc{font-size:13px;color:#4a3a2a}
+.levels.eds{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sheet-acts{display:flex;gap:8px;flex-wrap:wrap}
+.sheet-acts .btn{flex:1 1 180px}
+.endstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.endstats div{background:var(--parchment-2);border:1px solid #b89f72;border-radius:3px;padding:6px 8px}
+.endstats dt{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft)}
+.endstats dd{margin:0;font-family:var(--display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.stars{font-size:30px;letter-spacing:.1em;color:var(--gold-deep);line-height:1}
+
+@media (max-width:920px){
+  .board{grid-template-columns:minmax(0,1fr)}
+  .shop{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tbtn{grid-template-columns:1fr;justify-items:center;text-align:center;padding:6px 4px}
+  .ov{position:fixed;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));border-radius:0;align-items:flex-start}
+  #ovStart .sheet{max-height:none}
+  .maps{flex:none;overflow:visible}
+}
+@media (max-width:560px){
+  .shop{grid-template-columns:1fr 1fr}
+  .maps{grid-template-columns:1fr 1fr}
+  .levels{grid-template-columns:1fr 1fr}
+  .endstats{grid-template-columns:1fr 1fr}
+  .sheet{padding:18px 16px}
+  .stat{min-width:0;flex:1 1 0}
+  .stats{width:100%}
+  .topr{width:100%;align-items:stretch}
+  .langs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+  .lang{justify-content:center;gap:4px;padding:3px 2px;font-size:10.5px;letter-spacing:.02em}
+  .lang svg{width:18px;height:12px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1 data-i18n="title">Castle Defenders</h1>
+      <p id="sub"></p>
+    </div>
+    <div class="topr">
+      <nav class="langs" data-i18n-aria="langAria"></nav>
+      <div class="stats">
+        <div class="stat" id="statLives" data-i18n-title="livesTip">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z" fill="#a5312a" stroke="#1f1610" stroke-width="1.2"/><path d="M12 6v12M7 10h10" stroke="#ecdfbf" stroke-width="1.8"/></svg>
+          <div><span data-i18n="lives"></span><b id="sLives">20</b></div>
+        </div>
+        <div class="stat" data-i18n-title="goldTip">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#e3ab3f" stroke="#8f620f" stroke-width="1.5"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#8f620f" stroke-width="1.2"/><path d="M12 8.5v7" stroke="#8f620f" stroke-width="1.4"/></svg>
+          <div><span data-i18n="gold"></span><b id="sGold">0</b></div>
+        </div>
+        <div class="stat" data-i18n-title="waveTip">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2v20" stroke="#c6b081" stroke-width="2"/><path d="M6 3h13l-3 4.5 3 4.5H6z" fill="#e3ab3f" stroke="#8f620f" stroke-width="1"/></svg>
+          <div><span data-i18n="wave"></span><b id="sWave">0/15</b></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="board">
+    <div class="stage">
+      <canvas id="cv" data-i18n-aria="canvasAria"></canvas>
+    </div>
+
+    <aside class="panel">
+      <section class="controls" data-i18n-aria="ctrlAria">
+        <button id="bWave" class="btn btn-primary" type="button"></button>
+        <button id="bPause" class="btn" type="button"></button>
+        <button id="bSpeed" class="btn" type="button"></button>
+        <button id="bSound" class="btn" type="button"></button>
+        <button id="bMenu" class="btn" type="button" data-i18n="menu"></button>
+      </section>
+      <section data-i18n-aria="build">
+        <h3 data-i18n="build"></h3>
+        <div class="shop" id="shop"></div>
+      </section>
+      <section class="info" id="info" aria-live="polite"></section>
+      <section data-i18n-aria="scout">
+        <h3 id="scoutTitle"></h3>
+        <div class="scout" id="scout"></div>
+      </section>
+      <p class="keys" id="keys"></p>
+    </aside>
+
+    <div class="ov" id="ovStart">
+      <div class="sheet">
+        <div class="sheet-top">
+          <p class="eyebrow" data-i18n="startEyebrow"></p>
+          <nav class="langs light" data-i18n-aria="langAria"></nav>
+        </div>
+        <h2 data-i18n="startTitle"></h2>
+        <p data-i18n="startIntro"></p>
+        <div class="levelbox">
+          <span class="lvl-label" id="edLabel" data-i18n="edition"></span>
+          <div class="levels eds" id="editions" role="group" aria-labelledby="edLabel"></div>
+          <span class="lvl-desc" id="edDesc"></span>
+        </div>
+        <div class="levelbox">
+          <span class="lvl-label" id="levelLabel" data-i18n="level"></span>
+          <div class="levels" id="levels" role="group" aria-labelledby="levelLabel"></div>
+          <span class="lvl-desc" id="levelDesc"></span>
+        </div>
+        <div class="maps" id="maps" data-i18n-aria="mapsAria"></div>
+        <div class="mapinfo" id="mapInfo" aria-live="polite"></div>
+        <div class="sheet-acts">
+          <button id="bStart" class="btn btn-primary" type="button"></button>
+          <button id="bResume" class="btn" type="button" data-i18n="backToBattle" hidden></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ov" id="ovEnd" hidden>
+      <div class="sheet">
+        <p class="eyebrow" id="endEyebrow"></p>
+        <h2 id="endTitle"></h2>
+        <div class="stars" id="endStars"></div>
+        <p id="endText"></p>
+        <dl class="endstats" id="endStats"></dl>
+        <div class="sheet-acts">
+          <button id="bNext" class="btn btn-primary" type="button" hidden></button>
+          <button id="bAgain" class="btn btn-primary" type="button" data-i18n="again"></button>
+          <button id="bMaps" class="btn" type="button" data-i18n="chooseMap"></button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+'use strict';
+const T = 40, COLS = 20, ROWS = 12, W = COLS * T, H = ROWS * T, TAU = Math.PI * 2;
+const START_GOLD = 220, START_LIVES = 20, HP_GROWTH = 0.15, FELL_COST = 15, SELL_RATE = 0.7;
+const CASTLE = { c: 18, r: 4, w: 2, h: 3 };
+const ENEMY_SCALE = 1.2; // on-field drawing size of enemy figures (visual only)
+const ROMAN = ['', 'I', 'II', 'III'];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse = matchMedia('(pointer: coarse)').matches;
+
+// ---------- data ----------
+const TOWERS = {
+  archer: { key: '1', targeting: true,
+    levels: [ { cost: 50, dmg: 9, range: 3, cd: 0.75 }, { cost: 60, dmg: 15, range: 3.3, cd: 0.62 }, { cost: 95, dmg: 24, range: 3.7, cd: 0.5 } ] },
+  crossbow: { key: '2', targeting: true, pierce: true,
+    levels: [ { cost: 90, dmg: 34, range: 4.5, cd: 1.6 }, { cost: 90, dmg: 56, range: 4.9, cd: 1.45 }, { cost: 145, dmg: 92, range: 5.4, cd: 1.3 } ] },
+  catapult: { key: '3', targeting: true,
+    levels: [ { cost: 120, dmg: 28, range: 5, cd: 2.6, splash: 1.1, min: 1.2 }, { cost: 110, dmg: 44, range: 5.4, cd: 2.4, splash: 1.25, min: 1.2 }, { cost: 170, dmg: 70, range: 5.9, cd: 2.2, splash: 1.45, min: 1.2 } ] },
+  tar: { key: '4', targeting: false, pierce: true,
+    levels: [ { cost: 80, dmg: 6, range: 1.8, cd: 1.4, slow: 0.4 }, { cost: 70, dmg: 10, range: 2.0, cd: 1.3, slow: 0.5 }, { cost: 110, dmg: 16, range: 2.3, cd: 1.2, slow: 0.6 } ] },
+  // extended edition only
+  banner: { key: '5', targeting: false, support: true,
+    levels: [ { cost: 70, range: 1.5, boost: 0.2 }, { cost: 60, range: 1.5, boost: 0.3 }, { cost: 100, range: 2.1, boost: 0.4 } ] },
+  ballista: { key: '6', targeting: true, line: true,
+    levels: [ { cost: 130, dmg: 40, range: 5, cd: 2.0 }, { cost: 110, dmg: 66, range: 5.5, cd: 1.85 }, { cost: 170, dmg: 105, range: 6, cd: 1.7 } ] },
+  stakes: { key: '7', road: true,
+    levels: [ { cost: 40, dmg: 30, slow: 0.3, hp: 40 }, { cost: 35, dmg: 50, slow: 0.35, hp: 60 }, { cost: 55, dmg: 80, slow: 0.4, hp: 90 } ] },
+  beartrap: { key: '8', road: true, pierce: true,
+    levels: [ { cost: 50, dmg: 50, hold: 2.2, cd: 3.5 }, { cost: 40, dmg: 85, hold: 2.7, cd: 3 }, { cost: 60, dmg: 130, hold: 3.2, cd: 2.5 } ] },
+};
+const TYPES = ['archer', 'crossbow', 'catapult', 'tar'];
+const TYPES_EXT = [...TYPES, 'banner', 'ballista', 'stakes', 'beartrap'];
+const EDITIONS = [
+  { id: 'alap', mul: 1, types: TYPES },
+  { id: 'bov', mul: 1, types: TYPES_EXT },
+];
+
+const ENEMIES = {
+  // weight: how much a passing enemy wears down the stakes; noTrap: too heavy for the bear trap
+  bandit: { hp: 30, spd: 1.55, armor: 0, gold: 5, dmg: 1, size: 7, weight: 1 },
+  merc:   { hp: 70, spd: 1.15, armor: 3, gold: 8, dmg: 1, size: 8, weight: 1 },
+  rider:  { hp: 55, spd: 2.5, armor: 1, gold: 9, dmg: 1, size: 10, weight: 2 },
+  knight: { hp: 170, spd: 0.85, armor: 8, gold: 16, dmg: 2, size: 9, weight: 3 },
+  ram:    { hp: 420, spd: 0.5, armor: 12, gold: 32, dmg: 5, size: 15, slowRes: 0.5, weight: 10, noTrap: true },
+  boss:   { hp: 3200, spd: 0.55, armor: 10, gold: 250, dmg: 20, size: 14, slowRes: 0.5, boss: true, weight: 15, noTrap: true },
+};
+
+const g_ = (t, n, gap, at = 0) => ({ t, n, gap, at });
+const WAVES = [
+  [g_('bandit', 8, 1.0)],
+  [g_('bandit', 12, 0.75)],
+  [g_('bandit', 6, 0.9), g_('merc', 6, 1.3, 3)],
+  [g_('rider', 6, 1.0), g_('bandit', 8, 0.7, 2)],
+  [g_('merc', 10, 1.0), g_('knight', 2, 2.5, 6)],
+  [g_('bandit', 16, 0.4), g_('rider', 8, 0.7, 5)],
+  [g_('knight', 6, 1.6), g_('merc', 10, 0.9, 2)],
+  [g_('ram', 2, 5), g_('bandit', 12, 0.6, 1)],
+  [g_('rider', 14, 0.5), g_('knight', 5, 1.6, 4)],
+  [g_('ram', 3, 4), g_('knight', 8, 1.3, 2)],
+  [g_('merc', 20, 0.55), g_('rider', 12, 0.6, 6)],
+  [g_('knight', 12, 1.1), g_('ram', 4, 3.5, 3)],
+  [g_('rider', 26, 0.35), g_('knight', 8, 1.2, 5)],
+  [g_('ram', 6, 2.6), g_('knight', 14, 0.9, 1), g_('merc', 12, 0.7, 4)],
+  [g_('knight', 10, 1.0), g_('rider', 16, 0.45, 3), g_('ram', 3, 4, 6), g_('boss', 1, 1, 14)],
+];
+
+// path: waypoints in tile coordinates, the last one is the castle gate (18,5).
+// river: a vertical stream whose centre line runs at x tiles; ponds: [cx, cy, rx, ry] in tiles.
+const MAPS = [
+  { id: 'erdo', season: 'summer', seed: 11, hpMul: 1.15,
+    path: [[-1, 2], [3, 2], [3, 9], [8, 9], [8, 3], [12, 3], [12, 9], [15, 9], [15, 5], [18, 5]] },
+  { id: 'ret', season: 'summer', seed: 31, hpMul: 1.04, trees: 0.16,
+    path: [[-1, 6], [5, 6], [5, 1], [11, 1], [11, 8], [16, 8], [16, 5], [18, 5]] },
+  { id: 'tolgyes', season: 'summer', seed: 47, hpMul: 1.09, trees: 0.4,
+    path: [[-1, 4], [2, 4], [2, 10], [6, 10], [6, 1], [10, 1], [10, 10], [14, 10], [14, 5], [18, 5]] },
+  { id: 'malom', season: 'summer', seed: 53, hpMul: 1.2,
+    river: { x: 7, amp: 0.5, freq: 0.9, phase: 1.3 },
+    path: [[-1, 1], [9, 1], [9, 10], [13, 10], [13, 3], [16, 3], [16, 5], [18, 5]] },
+  { id: 'halasto', season: 'summer', seed: 61, hpMul: 0.84,
+    ponds: [[6.5, 9.6, 1.6, 1.1], [11, 5.5, 1.1, 1.6], [15.2, 9.8, 1.8, 1.1], [1.5, 4.5, 1.3, 1.3]],
+    path: [[-1, 8], [4, 8], [4, 3], [9, 3], [9, 8], [13, 8], [13, 2], [17, 2], [17, 5], [18, 5]] },
+  { id: 'szuret', season: 'autumn', seed: 67, hpMul: 1.03,
+    path: [[3, -1], [3, 8], [7, 8], [7, 2], [12, 2], [12, 8], [16, 8], [16, 5], [18, 5]] },
+  { id: 'kigyo', season: 'autumn', seed: 71, hpMul: 1.49,
+    path: [[-1, 1], [14, 1], [14, 4], [3, 4], [3, 7], [14, 7], [14, 10], [17, 10], [17, 5], [18, 5]] },
+  { id: 'folyo', season: 'summer', seed: 23, hpMul: 1.72,
+    river: { x: 11, amp: 0.55, freq: 0.8, phase: 0.5 },
+    path: [[-1, 9], [5, 9], [5, 2], [14, 2], [14, 7], [7, 7], [7, 10], [16, 10], [16, 5], [18, 5]] },
+  { id: 'vadaskert', season: 'summer', seed: 79, hpMul: 1.13, trees: 0.3,
+    ponds: [[6.5, 6.5, 1.6, 1.6], [12.2, 6.5, 1.3, 1.6]],
+    path: [[-1, 7], [3, 7], [3, 2], [9, 2], [9, 10], [15, 10], [15, 5], [18, 5]] },
+  { id: 'lombhullas', season: 'autumn', seed: 83, hpMul: 1.52,
+    path: [[-1, 1], [2, 1], [2, 10], [5, 10], [5, 2], [8, 2], [8, 10], [11, 10], [11, 2], [14, 2], [14, 10], [17, 10], [17, 5], [18, 5]] },
+  { id: 'hago', season: 'summer', seed: 89, hpMul: 1.21, trees: 0.3, rocks: 0.75,
+    path: [[-1, 10], [3, 10], [3, 6], [7, 6], [7, 10], [11, 10], [11, 1], [15, 1], [15, 5], [18, 5]] },
+  { id: 'rev', season: 'autumn', seed: 97, hpMul: 1.65,
+    river: { x: 10, amp: 0.45, freq: 0.7, phase: 2.1 },
+    path: [[-1, 2], [14, 2], [14, 6], [4, 6], [4, 10], [16, 10], [16, 5], [18, 5]] },
+  { id: 'lap', season: 'summer', seed: 101, hpMul: 1.18, trees: 0.18,
+    ponds: [[2.5, 7, 1.6, 1.3], [9, 5.5, 1.4, 1.6], [15, 8.5, 1.8, 1.3], [9.5, 0.8, 2, 0.9], [15.5, 1.8, 1.4, 1]],
+    path: [[-1, 3], [6, 3], [6, 9], [12, 9], [12, 5], [18, 5]] },
+  { id: 'hatar', season: 'autumn', seed: 103, hpMul: 1.52,
+    river: { x: 4, amp: 0.5, freq: 0.85, phase: 0.2 },
+    path: [[-1, 10], [8, 10], [8, 2], [12, 2], [12, 8], [16, 8], [16, 5], [18, 5]] },
+  { id: 'ostrom', season: 'autumn', seed: 107, hpMul: 1.36,
+    path: [[12, -1], [12, 2], [3, 2], [3, 9], [15, 9], [15, 5], [18, 5]] },
+  { id: 'fagyosrev', season: 'winter', seed: 109, hpMul: 1.56,
+    river: { x: 12, amp: 0.5, freq: 0.75, phase: 1.7 },
+    path: [[-1, 8], [5, 8], [5, 2], [9, 2], [9, 10], [15, 10], [15, 5], [18, 5]] },
+  { id: 'hohago', season: 'winter', seed: 113, hpMul: 1.56, rocks: 0.6,
+    path: [[2, 12], [2, 3], [6, 3], [6, 9], [10, 9], [10, 2], [14, 2], [14, 8], [17, 8], [17, 5], [18, 5]] },
+  { id: 'jegto', season: 'winter', seed: 127, hpMul: 1.62,
+    ponds: [[1.5, 6.5, 1.2, 2], [11, 7, 1.1, 1.6], [6.5, 5, 1.3, 1.5]],
+    path: [[4, -1], [4, 9], [9, 9], [9, 3], [13, 3], [13, 9], [16, 9], [16, 5], [18, 5]] },
+  { id: 'rovid', season: 'autumn', seed: 131, hpMul: 1.51,
+    path: [[9, -1], [9, 3], [3, 3], [3, 8], [14, 8], [14, 5], [18, 5]] },
+  { id: 'utolso', season: 'winter', seed: 137, hpMul: 1.46,
+    river: { x: 10, amp: 0.4, freq: 0.9, phase: 0.9 },
+    path: [[-1, 3], [7, 3], [7, 8], [12, 8], [12, 5], [18, 5]] },
+];
+const SEASON_NAMES = {};
+// Difficulty level: multiplies every enemy's hit points on top of the map's own hpMul.
+const LEVELS = [
+  { id: 'konnyu', mul: 0.75 },
+  { id: 'normal', mul: 1 },
+  { id: 'nehez', mul: 1.1 },
+  { id: 'legendas', mul: 1.25 },
+];
+
+// ---------- languages ----------
+// Every visible text lives here; the data tables above get their names and descriptions from the active language.
+const LANGS = [
+  { id: 'en', name: 'English', flag: '<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#C8102E" stroke-width="3.6"/>' },
+  { id: 'hu', name: 'Magyar', flag: '<rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#CE2939"/><rect y="13.33" width="30" height="6.67" fill="#477050"/>' },
+  { id: 'de', name: 'Deutsch', flag: '<rect width="30" height="20" fill="#FFCE00"/><rect width="30" height="6.67" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/>' },
+  { id: 'fr', name: 'Français', flag: '<rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#002654"/><rect x="20" width="10" height="20" fill="#ED2939"/>' },
+  { id: 'it', name: 'Italiano', flag: '<rect width="30" height="20" fill="#fff"/><rect width="10" height="20" fill="#009246"/><rect x="20" width="10" height="20" fill="#CE2B37"/>' },
+  { id: 'es', name: 'Español', flag: '<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>' },
+];
+
+const L10N = {
+  en: {
+    ui: {
+      dec: ".", langAria: "Language", title: "Castle Defenders",
+      subIdle: "The siege of Highcrag · a medieval tower defence",
+      subGame: "Siege of Highcrag · Map {n}: {map} · {lvl}{ed}",
+      lives: "Walls", livesTip: "Walls: how many breaches the castle can still take",
+      gold: "Gold", goldTip: "Gold: spend it on building and upgrades",
+      wave: "Wave", waveTip: "Wave: the attack you are on",
+      canvasAria: "Battlefield: the road runs from the left edge to the gate of Highcrag",
+      ctrlAria: "Battle controls", pause: "Pause", resume: "Resume", speed: "Speed {n}×", soundOn: "Sound: on", soundOff: "Sound: off", menu: "Menu",
+      build: "Build", scout: "Scouting",
+      keys: "[1]–[N] build · [Space] pause · [Enter] wave · [U] upgrade · [F] speed · [Esc] cancel",
+      startEyebrow: "War report", startTitle: "The Black Prince marches on Highcrag",
+      startIntro: "They come in fifteen waves: bandits, mercenaries, mounted raiders, armoured knights and battering rams. Build towers along the road, upgrade them, and don’t let the walls fall. Twenty maps await, from summer meadows to winter passes, each siege harder than the last.",
+      edition: "Edition", level: "Difficulty", mapsAria: "Maps", toBattle: "To battle!", backToBattle: "Back to battle",
+      nextMap: "Next map", again: "Replay this map", chooseMap: "Choose a map",
+      lvlN: "Level {n}", repaired: "Repaired", earlyStart: "Early start +{n}",
+      lastWave: "The last wave: the Black Prince is coming!", waveIncoming: "Wave {n} incoming",
+      bossNear: "The Black Prince is heading for the gates!", stakesBroken: "The stakes are broken",
+      wallHit: "−{n} wall", waveRepelled: "Wave repelled · +{n} gold",
+      paused: "Paused", pausedHint: "Press Space or the Pause button to continue. You can build while paused.",
+      goldN: "{n} gold",
+      s_dmg: "Damage", s_pierce: "pierces armour", s_line: "in a line", s_aura: "Aura", s_range: "Range", s_boost: "Boost", s_rate: "Fire rate",
+      s_splash: "Impact", s_min: "Dead zone", s_slow: "Slow", s_hold: "Hold", s_rearm: "Rearm", s_hp: "Durability",
+      u_tiles: "tiles", u_sec: "s", u_rate: "/ s",
+      m_first: "First", m_strong: "Strongest", m_close: "Closest", target: "Target:",
+      whereRoad: "a road tile", whereFree: "a free tile",
+      hintTap: "Tap {where}, then tap the same spot again to build.",
+      hintClick: "Click {where}. Shift+click places several in a row. Right click or Esc: cancel.",
+      upgradeBtn: "Upgrade · {n} gold", maxed: "Fully upgraded",
+      buffHint: "Under a war banner: +{n}% fire rate.",
+      inspires: "Inspiring {n} towers.", inspires1: "Inspiring 1 tower.", inspiresNone: "Not inspiring any tower yet: build towers around it.",
+      state: "Condition:", broken: "broken", repairBtn: "Repair · {n} gold", kills: "Enemies slain:", sellBtn: "Sell · +{n}",
+      rock: "Rock", tree: "Beech tree",
+      rockText: "It takes up building space. The stonecutters will haul it away for {n} gold, then you can build a tower there.",
+      treeText: "It takes up building space. The woodcutters will fell it for {n} gold, then you can build a tower there.",
+      rockBtn: "Haul away · {n} gold", treeBtn: "Fell · {n} gold",
+      council: "War council", councilIdle: "Choose a map and the battle can begin.",
+      councilText: "Pick a tower above, then place it beside the road. You can upgrade or sell the selected tower and choose what it shoots at.",
+      councilHint: "Arrows barely scratch the armour of knights and battering rams: crossbows and tar work against them.",
+      councilExt: "Extended edition: the stakes and the bear trap go on the road itself, and the banner tower speeds up the towers around it.",
+      noMoreWaves: "No more waves on the horizon. Hold out until the last enemy falls!",
+      nowArriving: "Now arriving: wave {n}", scoutWave: "Scouting: wave {n}",
+      startFirst: "Start the first wave", lastRunning: "The last wave is under way", marching: "The host is marching…", startWave: "Start wave {n}",
+      earlyBonus: "early start: +{n} gold",
+      cantTrap: "Traps go on the road only", cantBuild: "You can’t build here", poor: "Not enough gold",
+      hpMul: "hit points ×{m}", neverWon: "Not defended yet", bestWin: "Best: victory {s}", bestWave: "Best: reached wave {n}",
+      diffAria: "Map difficulty: {d} of 5",
+      t_diff: "difficulty {d}/5", t_road: "road: {n} tiles", t_river: "river", t_frozen: "frozen ponds", t_ponds: "ponds", t_rocky: "rocky", t_forest: "dense forest",
+      recCtx: "({lvl}, {ed})", startBtn: "To battle: {map} · {lvl}{ed}", extTag: "extended",
+      mapBanner: "{map} · build your defences",
+      endTitleWin: "Highcrag held!", endTitleLose: "The castle has fallen",
+      endWin3: "The Black Prince’s host is scattered and the walls barely took a scratch. The chroniclers will speak of this defence for years to come.",
+      endWin: "The host is scattered, but the walls suffered in the siege. With better tower placement you can come through with less damage.",
+      endLose: "Wave {n} broke through the gate. Try more crossbows against the armoured troops, and tar in the bends where the enemy stays in range for long.",
+      st_wave: "Wave", st_walls: "Walls", st_kills: "Slain", st_towers: "Towers",
+      nextMapN: "Next map: {map}", lastMapDone: " That was the last and hardest map.",
+    },
+    towers: {
+      archer: ["Archer Tower", "Cheap and fast, shoots a single target. Armour takes a lot off its arrows."],
+      crossbow: ["Crossbow Bastion", "Heavy iron bolts that pierce armour. Slow to reload, but long-ranged."],
+      catapult: ["Catapult", "Hurls stones at the troops and hurts everyone around the impact. It cannot fire at close range."],
+      tar: ["Tar Cauldron", "Pours hot tar on the nearby road. Everyone on the tar slick slows down, the pour burns, and armour gives no protection. With no one to pour on, the slick dries up."],
+      banner: ["Banner Tower", "It doesn’t shoot, but its war banner inspires the towers around it: they shoot and pour faster. Several banners don’t stack, and traps are not affected."],
+      ballista: ["Ballista", "Fires a giant iron-tipped spear that skewers everyone in its straight path. Strongest along a long, straight stretch of road. Armour reduces its damage."],
+      stakes: ["Stake Wall", "Sharpened stakes on the road. Whoever climbs through is wounded and slowed, but the stakes wear down as they do, and a battering ram flattens them almost in one go. Broken stakes can be repaired."],
+      beartrap: ["Bear Trap", "An iron-toothed trap on the road. It wounds and holds the first enemy to step on it while the rest walk past, then rearms on its own. It can’t hold the ram or the Black Prince."],
+    },
+    enemies: {
+      bandit: ["Bandit", "weak, but they come in numbers"], merc: ["Mercenary", "light armour (3)"], rider: ["Mounted Raider", "fast"],
+      knight: ["Armoured Knight", "heavy armour (8), costs 2 wall"], ram: ["Battering Ram", "thick armour (12), costs 5 wall"],
+      boss: ["The Black Prince", "leader of the host, costs 20 wall"],
+    },
+    maps: {
+      erdo: ["Forest Highway", "A winding road through the beech wood, with plenty of room for towers. Recommended for your first battle."],
+      ret: ["Meadow Road", "Open fields with few trees and long straight stretches. The catapult is worth a lot here."],
+      tolgyes: ["Oakwood Pass", "Dense forest and a long road. The good spots have to be cleared first."],
+      malom: ["Mill Race", "The mill stream cuts the valley in two. The road crosses it once, and space is tight on the far bank."],
+      halasto: ["Fish Ponds", "The monks’ ponds fill the inside of the bends. Think about where you build."],
+      szuret: ["Autumn Harvest", "The host comes down from the north, from the vineyard hill. The first bend is far from the castle."],
+      kigyo: ["Serpent Road", "The road crosses the valley three times. A well-placed tower covers two stretches."],
+      folyo: ["River Valley", "A longer road over three bridges, but the river takes up room and the host is tougher."],
+      vadaskert: ["Royal Hunting Park", "Two small ponds in the middle of the park. The strip of land between them is the best place to build."],
+      lombhullas: ["Leaf Fall", "A very long, tight serpentine. Plenty of room, but everywhere only two tiles wide."],
+      hago: ["Mountain Pass", "A rocky mountainside. Without the stonecutters there is little room for towers."],
+      rev: ["Ferryman’s Way", "The road crosses the river three times. The host bunches up at the bridges."],
+      lap: ["Misty Marsh", "A short road through the marsh, with bog pools all around. Little time to shoot."],
+      hatar: ["Borderland", "They come from beyond the border river. On the left edge the water takes away room for early shots."],
+      ostrom: ["Siege Ring", "The road circles the valley. From the middle of the ring every stretch is in reach if you build well."],
+      fagyosrev: ["Frozen Ford", "A frozen river and a snow-covered meadow. The road crosses the ice just before the castle."],
+      hohago: ["Snowbound Pass", "They come from the south, over the pass. You must find room among rocks and firs."],
+      jegto: ["Ice Lakes", "Frozen lakes inside the bends. The ice takes the best spots."],
+      rovid: ["Short Trail", "They storm the castle from the north along a short trail. Every tower counts."],
+      utolso: ["Last Watch", "Winter, a short road and a single bridge over the ice. The hardest siege."],
+    },
+    seasons: { summer: "Summer", autumn: "Autumn", winter: "Winter" },
+    levels: [
+      ["Easy", "A weaker host. For learning and for trying out the towers."],
+      ["Normal", "The maps at their base strength. With careful building all twenty can be won."],
+      ["Hard", "Enemies a tenth tougher. The late maps allow few mistakes."],
+      ["Legendary", "Enemies a quarter tougher. On the late maps even the best defence barely holds."],
+    ],
+    editions: [
+      ["Basic edition", "4 towers", "Four towers: archer, crossbow, catapult and tar cauldron. Simpler gameplay that is quick to grasp.", "basic edition"],
+      ["Extended edition", "8 defences", "Four new defences: the banner tower, the ballista, and the stakes and bear trap that go on the road. More decisions, a richer defence.", "extended edition"],
+    ],
+  },
+
+  hu: {
+    ui: {
+      dec: ",", langAria: "Nyelv", title: "Várvédők",
+      subIdle: "Bércvár ostroma · középkori toronyvédelem",
+      subGame: "Bércvár ostroma · {n}. pálya: {map} · {lvl}{ed}",
+      lives: "Várfal", livesTip: "Várfal: ennyi betörést bír még ki a vár",
+      gold: "Arany", goldTip: "Arany: ebből építesz és fejlesztesz",
+      wave: "Hullám", waveTip: "Hullám: hányadik támadásnál tartasz",
+      canvasAria: "Csatatér: az út a bal szélről Bércvár kapujáig vezet",
+      ctrlAria: "Csata vezérlése", pause: "Szünet", resume: "Folytatás", speed: "Tempó {n}×", soundOn: "Hang: be", soundOff: "Hang: ki", menu: "Menü",
+      build: "Építés", scout: "Felderítés",
+      keys: "[1]–[N] építés · [Szóköz] szünet · [Enter] hullám · [U] fejlesztés · [F] tempó · [Esc] mégse",
+      startEyebrow: "Hadijelentés", startTitle: "A Fekete Herceg serege Bércvár ellen vonul",
+      startIntro: "Tizenöt hullámban érkeznek: útonállók, zsoldosok, lovas portyázók, páncélos lovagok és faltörő kosok. Építs tornyokat az út mentén, fejleszd őket, és ne engedd, hogy a várfal leomoljon. Húsz pálya vár, a nyári mezőktől a téli hágókig, egyre nehezebb ostrommal.",
+      edition: "Kiadás", level: "Nehézségi szint", mapsAria: "Pályák", toBattle: "Csatába!", backToBattle: "Vissza a csatába",
+      nextMap: "Következő pálya", again: "Újra ezen a pályán", chooseMap: "Térképválasztás",
+      lvlN: "{n}. szint", repaired: "Megjavítva", earlyStart: "Korai indítás +{n}",
+      lastWave: "Az utolsó hullám: jön a Fekete Herceg!", waveIncoming: "{n}. hullám érkezik",
+      bossNear: "A Fekete Herceg a kapuk felé tart!", stakesBroken: "Összetört a karósor",
+      wallHit: "−{n} fal", waveRepelled: "Hullám visszaverve · +{n} arany",
+      paused: "Szünet", pausedHint: "Szóköz vagy a Szünet gomb a folytatáshoz. Szünetben is építhetsz.",
+      goldN: "{n} arany",
+      s_dmg: "Sebzés", s_pierce: "átüt", s_line: "vonalban", s_aura: "Hatókör", s_range: "Hatótáv", s_boost: "Gyorsítás", s_rate: "Tüzelés",
+      s_splash: "Becsapódás", s_min: "Holttér", s_slow: "Lassítás", s_hold: "Fogva tartás", s_rearm: "Újraélesítés", s_hp: "Tartósság",
+      u_tiles: "mező", u_sec: "mp", u_rate: "/ mp",
+      m_first: "Első", m_strong: "Legerősebb", m_close: "Legközelebbi", target: "Célpont:",
+      whereRoad: "egy útmezőre", whereFree: "egy szabad mezőre",
+      hintTap: "Koppints {where}, majd ugyanoda még egyszer az építéshez.",
+      hintClick: "Kattints {where}. Shift+kattintással többet is lerakhatsz egymás után. Jobb gomb vagy Esc: mégse.",
+      upgradeBtn: "Fejlesztés · {n} arany", maxed: "Teljesen kiépítve",
+      buffHint: "Hadizászló alatt áll: +{n}% tüzelési sebesség.",
+      inspires: "{n} tornyot lelkesít.", inspires1: "1 tornyot lelkesít.", inspiresNone: "Még egy tornyot sem lelkesít: építs tornyokat köré.",
+      state: "Állapot:", broken: "összetört", repairBtn: "Javítás · {n} arany", kills: "Leterített ellenség:", sellBtn: "Eladás · +{n}",
+      rock: "Szikla", tree: "Bükkfa",
+      rockText: "Elfoglalja az építési helyet. A kőfaragók elhordják {n} aranyért, utána tornyot építhetsz a helyére.",
+      treeText: "Elfoglalja az építési helyet. A favágók kivágják {n} aranyért, utána tornyot építhetsz a helyére.",
+      rockBtn: "Elhordatás · {n} arany", treeBtn: "Kivágás · {n} arany",
+      council: "Haditanács", councilIdle: "Válassz térképet, és indulhat a csata.",
+      councilText: "Válassz egy tornyot fent, majd tedd le az út mellé. A kiválasztott tornyot fejlesztheted, eladhatod, és megadhatod, kire lőjön.",
+      councilHint: "A lovagok és a faltörő kosok páncélját az íjászok alig karcolják: ellenük a számszeríj és a szurok hat.",
+      councilExt: "Bővített kiadás: a karósor és a medvecsapda magára az útra kerül, a zászlós őrtorony a körülötte álló tornyokat gyorsítja.",
+      noMoreWaves: "Nincs több hullám a láthatáron. Tarts ki, amíg az utolsó ellenség is elesik!",
+      nowArriving: "Most érkezik: {n}. hullám", scoutWave: "Felderítés: {n}. hullám",
+      startFirst: "Első hullám indítása", lastRunning: "Az utolsó hullám zajlik", marching: "A sereg felvonul…", startWave: "{n}. hullám indítása",
+      earlyBonus: "korai indítás: +{n} arany",
+      cantTrap: "Csapda csak az útra kerülhet", cantBuild: "Ide nem lehet építeni", poor: "Kevés az arany",
+      hpMul: "életerő ×{m}", neverWon: "Még nem védted meg", bestWin: "Legjobb: győzelem {s}", bestWave: "Legjobb: {n}. hullámig",
+      diffAria: "Pálya nehézsége: {d} az 5-ből",
+      t_diff: "pálya nehézsége {d}/5", t_road: "út: {n} mező", t_river: "folyó", t_frozen: "befagyott tavak", t_ponds: "tavak", t_rocky: "sziklás", t_forest: "sűrű erdő",
+      recCtx: "({lvl} szinten, {ed})", startBtn: "Csatába: {map} · {lvl}{ed}", extTag: "bővített",
+      mapBanner: "{map} · építsd ki a védelmet",
+      endTitleWin: "Bércvár kitartott!", endTitleLose: "A vár elesett",
+      endWin3: "A Fekete Herceg serege szétszóródott, a falakon alig esett karcolás. A krónikások ezt a védelmet még sokáig emlegetik.",
+      endWin: "A sereg szétszóródott, de a falak megsínylették az ostromot. Jobb toronyállással kevesebb kárral is megúszhatod.",
+      endLose: "{A} {n}. hullám áttörte a kaput. Próbálj több számszeríjat a páncélosok ellen, és szurkot a kanyarokba, ahol az ellenség sokáig a hatókörben marad.",
+      st_wave: "Hullám", st_walls: "Várfal", st_kills: "Leterített", st_towers: "Torony",
+      nextMapN: "Következő pálya: {map}", lastMapDone: " Ez volt az utolsó, legnehezebb pálya.",
+    },
+    towers: {
+      archer: ["Íjásztorony", "Olcsó és gyors, egy célpontra lő. A páncél sokat levon a nyílvesszőiből."],
+      crossbow: ["Számszeríj-bástya", "Nehéz vasvesszők, amelyek átütik a páncélt. Lassan tölt, de messzire hord."],
+      catapult: ["Hajítógép", "Követ hajít a csapatokra, és mindenkit megsebez a becsapódás körül. Közvetlen közelre nem tud lőni."],
+      tar: ["Szurokfőző", "Forró szurkot önt a közeli útra. A szurokfolton mindenki lelassul, az öntés éget, a páncél nem véd ellene. Ha nincs kire önteni, a folt felszárad."],
+      banner: ["Zászlós őrtorony", "Nem lő, de a hadizászló lelkesíti a körülötte álló tornyokat: gyorsabban lőnek és öntenek. Több zászló hatása nem adódik össze, csapdákra nem hat."],
+      ballista: ["Ballista", "Óriás vasvégű dárdát lő, amely egyenes vonalban átdöf mindenkit, aki az útjába kerül. Hosszú, egyenes útszakasz mentén a legerősebb. A páncél levon belőle."],
+      stakes: ["Karósor", "Hegyes karók az úton. Aki átmászik rajta, megsebződik és lelassul, de a karók közben kopnak, a faltörő kos szinte egyben letarolja. Az összetört karósort meg lehet javíttatni."],
+      beartrap: ["Medvecsapda", "Vasfogú csapda az úton. Az első rálépőt megsebzi és fogva tartja, a többiek elhaladnak mellette, aztán magától újraélesedik. A kost és a Fekete Herceget nem fogja meg."],
+    },
+    enemies: {
+      bandit: ["Útonálló", "gyenge, de sokan jönnek"], merc: ["Zsoldos", "könnyű páncél (3)"], rider: ["Lovas portyázó", "gyors"],
+      knight: ["Páncélos lovag", "nehéz páncél (8), 2 falat visz"], ram: ["Faltörő kos", "vastag páncél (12), 5 falat visz"],
+      boss: ["Fekete Herceg", "a sereg vezére, 20 falat visz"],
+    },
+    maps: {
+      erdo: ["Erdei országút", "Kanyargós út a bükkösön át, sok hellyel a tornyoknak. Első csatának ajánlott."],
+      ret: ["Rétek útja", "Nyílt mező kevés fával, hosszú egyenes szakaszokkal. A hajítógép itt sokat ér."],
+      tolgyes: ["Tölgyes szoros", "Sűrű erdő, hosszú út. A jó helyeket előbb ki kell vágatni."],
+      malom: ["Malomárok", "A malompatak kettévágja a völgyet. Az út egyszer kel át rajta, a túlparton szűk a hely."],
+      halasto: ["Halastavak", "A szerzetesek tavai elfoglalják a kanyarok belsejét. Gondold meg, hová építesz."],
+      szuret: ["Őszi szüret", "A sereg északról, a szőlőhegy felől ereszkedik le. Az első kanyar messze esik a vártól."],
+      kigyo: ["Kígyóút", "Az út háromszor szeli át a völgyet. Egy jól elhelyezett torony két szakaszt is lő."],
+      folyo: ["Folyóvölgy", "Hosszabb út három hídon át, de a folyó elveszi a helyet, és szívósabb a sereg."],
+      vadaskert: ["Királyi vadaskert", "Két tavacska a vadaskert közepén. A tavak közti földnyelv a legjobb építési hely."],
+      lombhullas: ["Lombhullás", "Nagyon hosszú, szoros szerpentin. Sok a hely, de mindenhol csak két mező széles."],
+      hago: ["Hegyi hágó", "Sziklás hegyoldal. A kőfaragók munkája nélkül kevés a hely a tornyoknak."],
+      rev: ["Révészút", "Az út háromszor kel át a folyón. A hidak mellett összetorlódik a sereg."],
+      lap: ["Ködös láp", "Rövid út a mocsáron át, körös-körül tocsogók. Kevés idő jut a lövésre."],
+      hatar: ["Határvidék", "A határfolyón túlról érkeznek. A víz a bal szélen elveszi a helyet a korai lövésektől."],
+      ostrom: ["Ostromgyűrű", "Az út körbejárja a völgyet. A gyűrű közepéről minden szakasz elérhető, ha jól építkezel."],
+      fagyosrev: ["Fagyos rév", "Befagyott folyó és hóval borított rét. Az út a vár előtt kel át a jégen."],
+      hohago: ["Hóborított hágó", "Délről, a hágón át jönnek. Sziklák és fenyők között kell helyet találni."],
+      jegto: ["Jégtavak", "Befagyott tavak a kanyarok belsejében. A legjobb helyeket a jég foglalja el."],
+      rovid: ["Rövid ösvény", "Északról, egy rövid ösvényen törnek a várra. Minden torony számít."],
+      utolso: ["Utolsó őrség", "Tél, rövid út, a jégen át egyetlen híd. A legnehezebb ostrom."],
+    },
+    seasons: { summer: "Nyár", autumn: "Ősz", winter: "Tél" },
+    levels: [
+      ["Könnyű", "Gyengébb sereg. Tanuláshoz és a tornyok kipróbálásához."],
+      ["Normál", "A pályák alapereje. Átgondolt építéssel mind a húsz megnyerhető."],
+      ["Nehéz", "Tizedével szívósabb ellenség. A késői pályákon kevés hibát enged."],
+      ["Legendás", "Negyedével szívósabb ellenség. A késői pályákon a legjobb védelem is épphogy kitart."],
+    ],
+    editions: [
+      ["Alapkiadás", "4 torony", "Négy torony: íjász, számszeríj, hajítógép és szurokfőző. Egyszerűbb, gyorsan átlátható játékmenet.", "alapkiadás"],
+      ["Bővített kiadás", "8 védőeszköz", "Négy új eszközzel: zászlós őrtorony, ballista, valamint az útra rakható karósor és medvecsapda. Több döntés, összetettebb védelem.", "bővített kiadás"],
+    ],
+  },
+
+  de: {
+    ui: {
+      dec: ",", langAria: "Sprache", title: "Burgverteidiger",
+      subIdle: "Die Belagerung von Felsenburg · mittelalterliches Tower Defense",
+      subGame: "Belagerung von Felsenburg · Karte {n}: {map} · {lvl}{ed}",
+      lives: "Mauer", livesTip: "Mauer: so viele Durchbrüche hält die Burg noch aus",
+      gold: "Gold", goldTip: "Gold: damit baust und verbesserst du",
+      wave: "Welle", waveTip: "Welle: der wievielte Angriff gerade läuft",
+      canvasAria: "Schlachtfeld: Die Straße führt vom linken Rand zum Tor von Felsenburg",
+      ctrlAria: "Schlachtsteuerung", pause: "Pause", resume: "Weiter", speed: "Tempo {n}×", soundOn: "Ton: an", soundOff: "Ton: aus", menu: "Menü",
+      build: "Bauen", scout: "Aufklärung",
+      keys: "[1]–[N] bauen · [Leertaste] Pause · [Enter] Welle · [U] verbessern · [F] Tempo · [Esc] abbrechen",
+      startEyebrow: "Kriegsbericht", startTitle: "Das Heer des Schwarzen Prinzen marschiert gegen Felsenburg",
+      startIntro: "Sie kommen in fünfzehn Wellen: Wegelagerer, Söldner, berittene Plünderer, gepanzerte Ritter und Rammböcke. Baue Türme entlang der Straße, verbessere sie und lass die Mauer nicht fallen. Zwanzig Karten warten, von Sommerwiesen bis zu Winterpässen, mit immer härteren Belagerungen.",
+      edition: "Ausgabe", level: "Schwierigkeitsgrad", mapsAria: "Karten", toBattle: "In die Schlacht!", backToBattle: "Zurück in die Schlacht",
+      nextMap: "Nächste Karte", again: "Diese Karte nochmal", chooseMap: "Kartenauswahl",
+      lvlN: "Stufe {n}", repaired: "Repariert", earlyStart: "Früher Start +{n}",
+      lastWave: "Die letzte Welle: Der Schwarze Prinz kommt!", waveIncoming: "Welle {n} rückt an",
+      bossNear: "Der Schwarze Prinz zieht auf die Tore zu!", stakesBroken: "Die Pfahlreihe ist zerbrochen",
+      wallHit: "−{n} Mauer", waveRepelled: "Welle abgewehrt · +{n} Gold",
+      paused: "Pause", pausedHint: "Leertaste oder die Pause-Taste zum Fortsetzen. Auch in der Pause kannst du bauen.",
+      goldN: "{n} Gold",
+      s_dmg: "Schaden", s_pierce: "durchschlagend", s_line: "in einer Linie", s_aura: "Wirkungskreis", s_range: "Reichweite", s_boost: "Beschleunigung", s_rate: "Feuerrate",
+      s_splash: "Einschlag", s_min: "Toter Winkel", s_slow: "Verlangsamung", s_hold: "Festhalten", s_rearm: "Neu spannen", s_hp: "Haltbarkeit",
+      u_tiles: "Felder", u_sec: "s", u_rate: "/ s",
+      m_first: "Erster", m_strong: "Stärkster", m_close: "Nächster", target: "Ziel:",
+      whereRoad: "ein Straßenfeld", whereFree: "ein freies Feld",
+      hintTap: "Tippe auf {where} und dann noch einmal auf dieselbe Stelle, um zu bauen.",
+      hintClick: "Klicke auf {where}. Mit Umschalt+Klick setzt du mehrere nacheinander. Rechtsklick oder Esc: abbrechen.",
+      upgradeBtn: "Verbessern · {n} Gold", maxed: "Voll ausgebaut",
+      buffHint: "Steht unter einem Kriegsbanner: +{n}% Feuerrate.",
+      inspires: "Spornt {n} Türme an.", inspires1: "Spornt 1 Turm an.", inspiresNone: "Spornt noch keinen Turm an: Baue Türme drumherum.",
+      state: "Zustand:", broken: "zerbrochen", repairBtn: "Reparieren · {n} Gold", kills: "Besiegte Feinde:", sellBtn: "Verkaufen · +{n}",
+      rock: "Felsen", tree: "Buche",
+      rockText: "Er belegt einen Bauplatz. Die Steinmetze räumen ihn für {n} Gold weg, danach kannst du dort einen Turm bauen.",
+      treeText: "Sie belegt einen Bauplatz. Die Holzfäller fällen sie für {n} Gold, danach kannst du dort einen Turm bauen.",
+      rockBtn: "Wegräumen · {n} Gold", treeBtn: "Fällen · {n} Gold",
+      council: "Kriegsrat", councilIdle: "Wähle eine Karte, dann kann die Schlacht beginnen.",
+      councilText: "Wähle oben einen Turm und setze ihn neben die Straße. Den ausgewählten Turm kannst du verbessern, verkaufen und festlegen, worauf er schießt.",
+      councilHint: "Die Rüstung von Rittern und Rammböcken ritzen Pfeile kaum: Gegen sie helfen Armbrust und Pech.",
+      councilExt: "Erweiterte Ausgabe: Pfahlreihe und Bärenfalle kommen direkt auf die Straße, der Bannerturm beschleunigt die Türme um ihn herum.",
+      noMoreWaves: "Keine Wellen mehr am Horizont. Halte durch, bis auch der letzte Feind fällt!",
+      nowArriving: "Jetzt im Anmarsch: Welle {n}", scoutWave: "Aufklärung: Welle {n}",
+      startFirst: "Erste Welle starten", lastRunning: "Die letzte Welle läuft", marching: "Das Heer marschiert auf…", startWave: "Welle {n} starten",
+      earlyBonus: "früher Start: +{n} Gold",
+      cantTrap: "Fallen nur auf die Straße", cantBuild: "Hier kann nicht gebaut werden", poor: "Zu wenig Gold",
+      hpMul: "Lebenspunkte ×{m}", neverWon: "Noch nicht verteidigt", bestWin: "Bestes: Sieg {s}", bestWave: "Bestes: bis Welle {n}",
+      diffAria: "Kartenschwierigkeit: {d} von 5",
+      t_diff: "Schwierigkeit {d}/5", t_road: "Weg: {n} Felder", t_river: "Fluss", t_frozen: "zugefrorene Teiche", t_ponds: "Teiche", t_rocky: "felsig", t_forest: "dichter Wald",
+      recCtx: "({lvl}, {ed})", startBtn: "In die Schlacht: {map} · {lvl}{ed}", extTag: "erweitert",
+      mapBanner: "{map} · Baue deine Verteidigung auf",
+      endTitleWin: "Felsenburg hat standgehalten!", endTitleLose: "Die Burg ist gefallen",
+      endWin3: "Das Heer des Schwarzen Prinzen ist zerstreut, die Mauern haben kaum einen Kratzer. Die Chronisten werden noch lange von dieser Verteidigung erzählen.",
+      endWin: "Das Heer ist zerstreut, doch die Mauern haben unter der Belagerung gelitten. Mit besserer Turmaufstellung kommst du mit weniger Schaden davon.",
+      endLose: "Welle {n} hat das Tor durchbrochen. Versuche mehr Armbrüste gegen die Gepanzerten und Pech in den Kurven, wo der Feind lange in Reichweite bleibt.",
+      st_wave: "Welle", st_walls: "Mauer", st_kills: "Besiegt", st_towers: "Türme",
+      nextMapN: "Nächste Karte: {map}", lastMapDone: " Das war die letzte und schwerste Karte.",
+    },
+    towers: {
+      archer: ["Bogen­schützen­turm", "Billig und schnell, schießt auf ein einzelnes Ziel. Rüstung zieht viel von seinen Pfeilen ab."],
+      crossbow: ["Armbrust­bastei", "Schwere Eisenbolzen, die Rüstung durchschlagen. Lädt langsam, reicht aber weit."],
+      catapult: ["Katapult", "Schleudert Steine auf die Truppen und verletzt alle rund um den Einschlag. Auf kurze Distanz kann es nicht schießen."],
+      tar: ["Pech­kessel", "Gießt heißes Pech auf die nahe Straße. Auf dem Pechfleck wird jeder langsamer, der Guss verbrennt, und Rüstung schützt nicht dagegen. Ist niemand da, trocknet der Fleck ein."],
+      banner: ["Banner­turm", "Schießt nicht, aber das Kriegsbanner spornt die Türme ringsum an: Sie schießen und gießen schneller. Mehrere Banner addieren sich nicht, auf Fallen wirkt es nicht."],
+      ballista: ["Balliste", "Schießt einen riesigen Speer mit Eisenspitze, der alles auf seiner geraden Bahn durchbohrt. Am stärksten entlang langer, gerader Straßenstücke. Rüstung mindert den Schaden."],
+      stakes: ["Pfahl­reihe", "Spitze Pfähle auf der Straße. Wer hindurchklettert, wird verletzt und verlangsamt, doch die Pfähle nutzen sich dabei ab, und ein Rammbock walzt sie fast in einem Zug nieder. Eine zerbrochene Pfahlreihe kann repariert werden."],
+      beartrap: ["Bären­falle", "Eine Falle mit Eisenzähnen auf der Straße. Den Ersten, der hineintritt, verletzt sie und hält ihn fest, die anderen ziehen vorbei, danach spannt sie sich von selbst neu. Rammbock und Schwarzen Prinzen hält sie nicht."],
+    },
+    enemies: {
+      bandit: ["Wegelagerer", "schwach, aber zahlreich"], merc: ["Söldner", "leichte Rüstung (3)"], rider: ["Berittener Plünderer", "schnell"],
+      knight: ["Gepanzerter Ritter", "schwere Rüstung (8), kostet 2 Mauer"], ram: ["Rammbock", "dicke Panzerung (12), kostet 5 Mauer"],
+      boss: ["Der Schwarze Prinz", "Anführer des Heeres, kostet 20 Mauer"],
+    },
+    maps: {
+      erdo: ["Waldstraße", "Eine gewundene Straße durch den Buchenwald, mit viel Platz für Türme. Für die erste Schlacht empfohlen."],
+      ret: ["Wiesenweg", "Offenes Feld mit wenigen Bäumen und langen, geraden Abschnitten. Das Katapult ist hier viel wert."],
+      tolgyes: ["Eichenschlucht", "Dichter Wald, lange Straße. Die guten Plätze müssen erst gerodet werden."],
+      malom: ["Mühlgraben", "Der Mühlbach teilt das Tal. Die Straße überquert ihn einmal, am anderen Ufer ist der Platz knapp."],
+      halasto: ["Fischteiche", "Die Teiche der Mönche füllen das Innere der Kurven. Überlege gut, wo du baust."],
+      szuret: ["Weinlese", "Das Heer steigt von Norden, vom Weinberg herab. Die erste Kurve liegt weit von der Burg entfernt."],
+      kigyo: ["Schlangenweg", "Die Straße quert das Tal dreimal. Ein gut platzierter Turm deckt zwei Abschnitte ab."],
+      folyo: ["Flusstal", "Ein längerer Weg über drei Brücken, doch der Fluss nimmt Platz weg, und das Heer ist zäher."],
+      vadaskert: ["Königlicher Wildpark", "Zwei kleine Teiche mitten im Wildpark. Die Landzunge dazwischen ist der beste Bauplatz."],
+      lombhullas: ["Laubfall", "Eine sehr lange, enge Serpentine. Viel Platz, aber überall nur zwei Felder breit."],
+      hago: ["Bergpass", "Ein felsiger Hang. Ohne die Steinmetze ist wenig Platz für Türme."],
+      rev: ["Fährmannsweg", "Die Straße überquert den Fluss dreimal. An den Brücken staut sich das Heer."],
+      lap: ["Nebelmoor", "Ein kurzer Weg durchs Moor, ringsum Tümpel. Wenig Zeit zum Schießen."],
+      hatar: ["Grenzland", "Sie kommen von jenseits des Grenzflusses. Am linken Rand nimmt das Wasser den Platz für frühe Schüsse."],
+      ostrom: ["Belagerungsring", "Die Straße umrundet das Tal. Aus der Mitte des Rings ist jeder Abschnitt erreichbar, wenn du gut baust."],
+      fagyosrev: ["Eisige Furt", "Ein zugefrorener Fluss und eine verschneite Wiese. Die Straße quert das Eis kurz vor der Burg."],
+      hohago: ["Verschneiter Pass", "Sie kommen von Süden über den Pass. Zwischen Felsen und Tannen muss Platz gefunden werden."],
+      jegto: ["Eisseen", "Zugefrorene Seen im Inneren der Kurven. Die besten Plätze nimmt das Eis ein."],
+      rovid: ["Kurzer Pfad", "Von Norden stürmen sie über einen kurzen Pfad auf die Burg. Jeder Turm zählt."],
+      utolso: ["Letzte Wache", "Winter, eine kurze Straße, eine einzige Brücke übers Eis. Die schwerste Belagerung."],
+    },
+    seasons: { summer: "Sommer", autumn: "Herbst", winter: "Winter" },
+    levels: [
+      ["Leicht", "Ein schwächeres Heer. Zum Lernen und zum Ausprobieren der Türme."],
+      ["Normal", "Die Karten in ihrer Grundstärke. Mit durchdachtem Bauen sind alle zwanzig zu gewinnen."],
+      ["Schwer", "Feinde um ein Zehntel zäher. Auf den späten Karten sind kaum Fehler erlaubt."],
+      ["Legendär", "Feinde um ein Viertel zäher. Auf den späten Karten hält selbst die beste Verteidigung nur knapp."],
+    ],
+    editions: [
+      ["Grundausgabe", "4 Türme", "Vier Türme: Bogenschützen, Armbrust, Katapult und Pechkessel. Ein einfacheres, schnell überschaubares Spiel.", "Grundausgabe"],
+      ["Erweiterte Ausgabe", "8 Abwehrmittel", "Mit vier neuen Mitteln: Bannerturm, Balliste sowie Pfahlreihe und Bärenfalle für die Straße. Mehr Entscheidungen, eine vielschichtigere Verteidigung.", "Erweiterte Ausgabe"],
+    ],
+  },
+
+  fr: {
+    ui: {
+      dec: ",", langAria: "Langue", title: "Défenseurs du Château",
+      subIdle: "Le siège de Hauteroche · tower defense médiéval",
+      subGame: "Siège de Hauteroche · Carte {n} : {map} · {lvl}{ed}",
+      lives: "Rempart", livesTip: "Rempart : le nombre de brèches que le château peut encore encaisser",
+      gold: "Or", goldTip: "Or : pour construire et améliorer",
+      wave: "Vague", waveTip: "Vague : l’attaque en cours",
+      canvasAria: "Champ de bataille : la route va du bord gauche jusqu’à la porte de Hauteroche",
+      ctrlAria: "Commandes de la bataille", pause: "Pause", resume: "Reprendre", speed: "Vitesse {n}×", soundOn: "Son : oui", soundOff: "Son : non", menu: "Menu",
+      build: "Construire", scout: "Éclaireurs",
+      keys: "[1]–[N] construire · [Espace] pause · [Entrée] vague · [U] améliorer · [F] vitesse · [Échap] annuler",
+      startEyebrow: "Rapport de guerre", startTitle: "L’armée du Prince Noir marche sur Hauteroche",
+      startIntro: "Ils arrivent en quinze vagues : brigands, mercenaires, cavaliers pillards, chevaliers en armure et béliers. Construis des tours le long de la route, améliore-les et ne laisse pas tomber le rempart. Vingt cartes t’attendent, des prés d’été aux cols d’hiver, avec des sièges de plus en plus durs.",
+      edition: "Édition", level: "Difficulté", mapsAria: "Cartes", toBattle: "À la bataille !", backToBattle: "Retour à la bataille",
+      nextMap: "Carte suivante", again: "Rejouer cette carte", chooseMap: "Choisir une carte",
+      lvlN: "Niveau {n}", repaired: "Réparé", earlyStart: "Départ anticipé +{n}",
+      lastWave: "La dernière vague : voici le Prince Noir !", waveIncoming: "La vague {n} arrive",
+      bossNear: "Le Prince Noir marche sur les portes !", stakesBroken: "Les pieux sont brisés",
+      wallHit: "−{n} rempart", waveRepelled: "Vague repoussée · +{n} or",
+      paused: "Pause", pausedHint: "Espace ou le bouton Pause pour reprendre. Tu peux construire pendant la pause.",
+      goldN: "{n} or",
+      s_dmg: "Dégâts", s_pierce: "perforant", s_line: "en ligne", s_aura: "Aura", s_range: "Portée", s_boost: "Accélération", s_rate: "Cadence",
+      s_splash: "Impact", s_min: "Angle mort", s_slow: "Ralentissement", s_hold: "Immobilisation", s_rearm: "Réarmement", s_hp: "Solidité",
+      u_tiles: "cases", u_sec: "s", u_rate: "/ s",
+      m_first: "Premier", m_strong: "Plus fort", m_close: "Plus proche", target: "Cible :",
+      whereRoad: "une case de route", whereFree: "une case libre",
+      hintTap: "Touche {where}, puis touche encore le même endroit pour construire.",
+      hintClick: "Clique sur {where}. Maj+clic pour en poser plusieurs d’affilée. Clic droit ou Échap : annuler.",
+      upgradeBtn: "Améliorer · {n} or", maxed: "Entièrement améliorée",
+      buffHint: "Sous une bannière de guerre : +{n} % de cadence.",
+      inspires: "Galvanise {n} tours.", inspires1: "Galvanise 1 tour.", inspiresNone: "Ne galvanise encore aucune tour : construis des tours autour.",
+      state: "État :", broken: "brisés", repairBtn: "Réparer · {n} or", kills: "Ennemis abattus :", sellBtn: "Vendre · +{n}",
+      rock: "Rocher", tree: "Hêtre",
+      rockText: "Il occupe un emplacement. Les tailleurs de pierre l’enlèvent pour {n} or, puis tu pourras y bâtir une tour.",
+      treeText: "Il occupe un emplacement. Les bûcherons l’abattent pour {n} or, puis tu pourras y bâtir une tour.",
+      rockBtn: "Enlever · {n} or", treeBtn: "Abattre · {n} or",
+      council: "Conseil de guerre", councilIdle: "Choisis une carte et la bataille peut commencer.",
+      councilText: "Choisis une tour en haut, puis pose-la près de la route. Tu peux améliorer ou vendre la tour sélectionnée et choisir sa cible.",
+      councilHint: "Les flèches égratignent à peine l’armure des chevaliers et des béliers : contre eux, l’arbalète et la poix sont efficaces.",
+      councilExt: "Édition étendue : les pieux et le piège à ours se posent sur la route même, la tour à bannière accélère les tours autour d’elle.",
+      noMoreWaves: "Plus aucune vague à l’horizon. Tiens bon jusqu’à ce que le dernier ennemi tombe !",
+      nowArriving: "En approche : vague {n}", scoutWave: "Éclaireurs : vague {n}",
+      startFirst: "Lancer la première vague", lastRunning: "La dernière vague est en cours", marching: "L’armée approche…", startWave: "Lancer la vague {n}",
+      earlyBonus: "départ anticipé : +{n} or",
+      cantTrap: "Les pièges se posent sur la route", cantBuild: "Impossible de construire ici", poor: "Pas assez d’or",
+      hpMul: "points de vie ×{m}", neverWon: "Pas encore défendue", bestWin: "Record : victoire {s}", bestWave: "Record : jusqu’à la vague {n}",
+      diffAria: "Difficulté de la carte : {d} sur 5",
+      t_diff: "difficulté {d}/5", t_road: "route : {n} cases", t_river: "rivière", t_frozen: "étangs gelés", t_ponds: "étangs", t_rocky: "rocheux", t_forest: "forêt dense",
+      recCtx: "(niveau {lvl}, {ed})", startBtn: "À la bataille : {map} · {lvl}{ed}", extTag: "étendue",
+      mapBanner: "{map} · bâtis ta défense",
+      endTitleWin: "Hauteroche a tenu !", endTitleLose: "Le château est tombé",
+      endWin3: "L’armée du Prince Noir est dispersée et les murs ont à peine une égratignure. Les chroniqueurs parleront longtemps de cette défense.",
+      endWin: "L’armée est dispersée, mais les murs ont souffert du siège. Avec un meilleur placement des tours, tu t’en tireras avec moins de dégâts.",
+      endLose: "La vague {n} a enfoncé la porte. Essaie plus d’arbalètes contre les troupes en armure, et de la poix dans les virages, où l’ennemi reste longtemps à portée.",
+      st_wave: "Vague", st_walls: "Rempart", st_kills: "Abattus", st_towers: "Tours",
+      nextMapN: "Carte suivante : {map}", lastMapDone: " C’était la dernière carte, la plus difficile.",
+    },
+    towers: {
+      archer: ["Tour d’archers", "Bon marché et rapide, elle tire sur une seule cible. L’armure réduit beaucoup ses flèches."],
+      crossbow: ["Bastion d’arbalètes", "De lourds carreaux de fer qui percent l’armure. Recharge lente, mais grande portée."],
+      catapult: ["Catapulte", "Lance des pierres sur les troupes et blesse tout le monde autour de l’impact. Elle ne peut pas tirer à bout portant."],
+      tar: ["Chaudron de poix", "Verse de la poix brûlante sur la route proche. Sur la flaque, tout le monde ralentit, la coulée brûle et l’armure ne protège pas. Sans personne à arroser, la flaque sèche."],
+      banner: ["Tour à bannière", "Elle ne tire pas, mais sa bannière de guerre galvanise les tours alentour : elles tirent et versent plus vite. Plusieurs bannières ne se cumulent pas, et les pièges ne sont pas concernés."],
+      ballista: ["Baliste", "Tire un énorme javelot à pointe de fer qui transperce tout ce qui se trouve sur sa trajectoire droite. Idéale le long d’une longue portion de route rectiligne. L’armure réduit ses dégâts."],
+      stakes: ["Rangée de pieux", "Des pieux acérés sur la route. Qui les franchit est blessé et ralenti, mais les pieux s’usent au passage, et un bélier les écrase presque d’un coup. Des pieux brisés peuvent être réparés."],
+      beartrap: ["Piège à ours", "Un piège à dents de fer sur la route. Il blesse et retient le premier qui marche dessus, les autres passent à côté, puis il se réarme seul. Il ne retient ni le bélier ni le Prince Noir."],
+    },
+    enemies: {
+      bandit: ["Brigand", "faible, mais nombreux"], merc: ["Mercenaire", "armure légère (3)"], rider: ["Cavalier pillard", "rapide"],
+      knight: ["Chevalier en armure", "armure lourde (8), coûte 2 rempart"], ram: ["Bélier", "blindage épais (12), coûte 5 rempart"],
+      boss: ["Le Prince Noir", "chef de l’armée, coûte 20 rempart"],
+    },
+    maps: {
+      erdo: ["Route forestière", "Une route sinueuse à travers la hêtraie, avec beaucoup de place pour les tours. Conseillée pour une première bataille."],
+      ret: ["Chemin des prés", "Champ ouvert, peu d’arbres et de longues lignes droites. La catapulte vaut cher ici."],
+      tolgyes: ["Défilé des chênes", "Forêt dense, longue route. Les bons emplacements doivent d’abord être défrichés."],
+      malom: ["Bief du moulin", "Le ruisseau du moulin coupe la vallée en deux. La route le traverse une fois, et la place manque sur l’autre rive."],
+      halasto: ["Étangs à poissons", "Les étangs des moines occupent l’intérieur des virages. Réfléchis bien à l’endroit où tu construis."],
+      szuret: ["Vendanges", "L’armée descend du nord, depuis le coteau des vignes. Le premier virage est loin du château."],
+      kigyo: ["Route du serpent", "La route traverse la vallée trois fois. Une tour bien placée couvre deux portions."],
+      folyo: ["Vallée du fleuve", "Une route plus longue par trois ponts, mais le fleuve prend de la place et l’armée est plus coriace."],
+      vadaskert: ["Parc de chasse royal", "Deux petits étangs au milieu du parc. La langue de terre entre eux est le meilleur endroit pour bâtir."],
+      lombhullas: ["Chute des feuilles", "Une très longue serpentine étroite. Beaucoup de place, mais partout large de deux cases seulement."],
+      hago: ["Col de montagne", "Un versant rocheux. Sans les tailleurs de pierre, il y a peu de place pour les tours."],
+      rev: ["Chemin du passeur", "La route traverse la rivière trois fois. L’armée s’entasse près des ponts."],
+      lap: ["Marais brumeux", "Une route courte à travers le marais, entourée de mares. Peu de temps pour tirer."],
+      hatar: ["Marches frontalières", "Ils arrivent d’au-delà du fleuve frontalier. Sur le bord gauche, l’eau prive de place pour les premiers tirs."],
+      ostrom: ["Anneau de siège", "La route fait le tour de la vallée. Depuis le centre de l’anneau, chaque portion est à portée si tu construis bien."],
+      fagyosrev: ["Gué gelé", "Une rivière gelée et un pré enneigé. La route traverse la glace juste avant le château."],
+      hohago: ["Col enneigé", "Ils arrivent du sud par le col. Il faut trouver de la place entre rochers et sapins."],
+      jegto: ["Lacs gelés", "Des lacs gelés à l’intérieur des virages. La glace occupe les meilleurs emplacements."],
+      rovid: ["Sentier court", "Ils foncent sur le château depuis le nord par un sentier court. Chaque tour compte."],
+      utolso: ["Dernière garde", "L’hiver, une route courte, un seul pont sur la glace. Le siège le plus dur."],
+    },
+    seasons: { summer: "Été", autumn: "Automne", winter: "Hiver" },
+    levels: [
+      ["Facile", "Une armée plus faible. Pour apprendre et essayer les tours."],
+      ["Normal", "Les cartes à leur force de base. Avec une construction réfléchie, les vingt peuvent être gagnées."],
+      ["Difficile", "Des ennemis plus résistants d’un dixième. Les dernières cartes pardonnent peu d’erreurs."],
+      ["Légendaire", "Des ennemis plus résistants d’un quart. Sur les dernières cartes, même la meilleure défense tient à peine."],
+    ],
+    editions: [
+      ["Édition de base", "4 tours", "Quatre tours : archers, arbalètes, catapulte et chaudron de poix. Un jeu plus simple, vite compris.", "édition de base"],
+      ["Édition étendue", "8 défenses", "Avec quatre nouveautés : la tour à bannière, la baliste, ainsi que les pieux et le piège à ours posés sur la route. Plus de choix, une défense plus riche.", "édition étendue"],
+    ],
+  },
+
+  it: {
+    ui: {
+      dec: ",", langAria: "Lingua", title: "Difensori del Castello",
+      subIdle: "L’assedio di Roccalta · tower defense medievale",
+      subGame: "Assedio di Roccalta · Mappa {n}: {map} · {lvl}{ed}",
+      lives: "Mura", livesTip: "Mura: quante brecce il castello può ancora sopportare",
+      gold: "Oro", goldTip: "Oro: serve per costruire e potenziare",
+      wave: "Ondata", waveTip: "Ondata: l’attacco in corso",
+      canvasAria: "Campo di battaglia: la strada va dal bordo sinistro alla porta di Roccalta",
+      ctrlAria: "Comandi della battaglia", pause: "Pausa", resume: "Riprendi", speed: "Velocità {n}×", soundOn: "Audio: sì", soundOff: "Audio: no", menu: "Menu",
+      build: "Costruisci", scout: "Ricognizione",
+      keys: "[1]–[N] costruisci · [Spazio] pausa · [Invio] ondata · [U] potenzia · [F] velocità · [Esc] annulla",
+      startEyebrow: "Rapporto di guerra", startTitle: "L’esercito del Principe Nero marcia su Roccalta",
+      startIntro: "Arrivano in quindici ondate: briganti, mercenari, predoni a cavallo, cavalieri corazzati e arieti. Costruisci torri lungo la strada, potenziale e non lasciare che le mura crollino. Ti aspettano venti mappe, dai prati estivi ai passi invernali, con assedi sempre più duri.",
+      edition: "Edizione", level: "Difficoltà", mapsAria: "Mappe", toBattle: "Alla battaglia!", backToBattle: "Torna alla battaglia",
+      nextMap: "Mappa successiva", again: "Rigioca questa mappa", chooseMap: "Scegli una mappa",
+      lvlN: "Livello {n}", repaired: "Riparata", earlyStart: "Partenza anticipata +{n}",
+      lastWave: "L’ultima ondata: arriva il Principe Nero!", waveIncoming: "Arriva l’ondata {n}",
+      bossNear: "Il Principe Nero marcia verso le porte!", stakesBroken: "La fila di pali è distrutta",
+      wallHit: "−{n} mura", waveRepelled: "Ondata respinta · +{n} oro",
+      paused: "Pausa", pausedHint: "Spazio o il pulsante Pausa per continuare. Puoi costruire anche in pausa.",
+      goldN: "{n} oro",
+      s_dmg: "Danno", s_pierce: "perforante", s_line: "in linea", s_aura: "Raggio d’effetto", s_range: "Gittata", s_boost: "Accelerazione", s_rate: "Cadenza",
+      s_splash: "Impatto", s_min: "Zona morta", s_slow: "Rallentamento", s_hold: "Blocco", s_rearm: "Riarmo", s_hp: "Resistenza",
+      u_tiles: "caselle", u_sec: "s", u_rate: "/ s",
+      m_first: "Primo", m_strong: "Più forte", m_close: "Più vicino", target: "Bersaglio:",
+      whereRoad: "una casella di strada", whereFree: "una casella libera",
+      hintTap: "Tocca {where}, poi tocca di nuovo lo stesso punto per costruire.",
+      hintClick: "Fai clic su {where}. Con Maiusc+clic ne piazzi diverse di seguito. Tasto destro o Esc: annulla.",
+      upgradeBtn: "Potenzia · {n} oro", maxed: "Completamente potenziata",
+      buffHint: "Sotto uno stendardo di guerra: +{n}% di cadenza.",
+      inspires: "Incita {n} torri.", inspires1: "Incita 1 torre.", inspiresNone: "Non incita ancora nessuna torre: costruisci torri intorno.",
+      state: "Stato:", broken: "distrutta", repairBtn: "Ripara · {n} oro", kills: "Nemici abbattuti:", sellBtn: "Vendi · +{n}",
+      rock: "Roccia", tree: "Faggio",
+      rockText: "Occupa uno spazio edificabile. Gli scalpellini la rimuovono per {n} oro, poi potrai costruirci una torre.",
+      treeText: "Occupa uno spazio edificabile. I taglialegna lo abbattono per {n} oro, poi potrai costruirci una torre.",
+      rockBtn: "Rimuovi · {n} oro", treeBtn: "Abbatti · {n} oro",
+      council: "Consiglio di guerra", councilIdle: "Scegli una mappa e la battaglia può cominciare.",
+      councilText: "Scegli una torre in alto, poi piazzala accanto alla strada. Puoi potenziare o vendere la torre selezionata e decidere a chi deve sparare.",
+      councilHint: "Le frecce scalfiscono appena l’armatura di cavalieri e arieti: contro di loro funzionano balestra e pece.",
+      councilExt: "Edizione estesa: la fila di pali e la tagliola vanno direttamente sulla strada, la torre dello stendardo accelera le torri intorno a sé.",
+      noMoreWaves: "Nessun’altra ondata all’orizzonte. Resisti finché anche l’ultimo nemico non cade!",
+      nowArriving: "In arrivo: ondata {n}", scoutWave: "Ricognizione: ondata {n}",
+      startFirst: "Avvia la prima ondata", lastRunning: "L’ultima ondata è in corso", marching: "L’esercito avanza…", startWave: "Avvia l’ondata {n}",
+      earlyBonus: "partenza anticipata: +{n} oro",
+      cantTrap: "Le trappole vanno sulla strada", cantBuild: "Qui non si può costruire", poor: "Oro insufficiente",
+      hpMul: "punti vita ×{m}", neverWon: "Non ancora difesa", bestWin: "Record: vittoria {s}", bestWave: "Record: fino all’ondata {n}",
+      diffAria: "Difficoltà della mappa: {d} su 5",
+      t_diff: "difficoltà {d}/5", t_road: "strada: {n} caselle", t_river: "fiume", t_frozen: "stagni ghiacciati", t_ponds: "stagni", t_rocky: "roccioso", t_forest: "bosco fitto",
+      recCtx: "(livello {lvl}, {ed})", startBtn: "Alla battaglia: {map} · {lvl}{ed}", extTag: "estesa",
+      mapBanner: "{map} · prepara la difesa",
+      endTitleWin: "Roccalta ha resistito!", endTitleLose: "Il castello è caduto",
+      endWin3: "L’esercito del Principe Nero è disperso e le mura hanno appena un graffio. I cronisti parleranno a lungo di questa difesa.",
+      endWin: "L’esercito è disperso, ma le mura hanno sofferto l’assedio. Con una disposizione migliore delle torri te la caverai con meno danni.",
+      endLose: "L’ondata {n} ha sfondato la porta. Prova più balestre contro le truppe corazzate e la pece nelle curve, dove il nemico resta a lungo a tiro.",
+      st_wave: "Ondata", st_walls: "Mura", st_kills: "Abbattuti", st_towers: "Torri",
+      nextMapN: "Mappa successiva: {map}", lastMapDone: " Era l’ultima mappa, la più difficile.",
+    },
+    towers: {
+      archer: ["Torre degli arcieri", "Economica e veloce, colpisce un solo bersaglio. L’armatura riduce molto le sue frecce."],
+      crossbow: ["Bastione delle balestre", "Pesanti quadrelli di ferro che perforano l’armatura. Ricarica lenta, ma lunga gittata."],
+      catapult: ["Catapulta", "Scaglia pietre sulle truppe e ferisce tutti attorno al punto d’impatto. Non può tirare da vicino."],
+      tar: ["Calderone di pece", "Versa pece bollente sulla strada vicina. Sulla chiazza tutti rallentano, la colata brucia e l’armatura non protegge. Se non c’è nessuno da colpire, la chiazza si asciuga."],
+      banner: ["Torre dello stendardo", "Non spara, ma lo stendardo di guerra incita le torri attorno: sparano e versano più in fretta. Più stendardi non si sommano e non hanno effetto sulle trappole."],
+      ballista: ["Balista", "Scaglia un enorme giavellotto con punta di ferro che trafigge chiunque si trovi sulla sua traiettoria rettilinea. Rende al meglio lungo un tratto di strada lungo e dritto. L’armatura ne riduce il danno."],
+      stakes: ["Fila di pali", "Pali appuntiti sulla strada. Chi li scavalca si ferisce e rallenta, ma intanto i pali si consumano, e un ariete li spiana quasi in un colpo. Una fila di pali distrutta si può riparare."],
+      beartrap: ["Tagliola", "Una trappola a denti di ferro sulla strada. Ferisce e trattiene il primo che ci mette piede, gli altri passano oltre, poi si riarma da sola. Non trattiene l’ariete né il Principe Nero."],
+    },
+    enemies: {
+      bandit: ["Brigante", "debole, ma numeroso"], merc: ["Mercenario", "armatura leggera (3)"], rider: ["Predone a cavallo", "veloce"],
+      knight: ["Cavaliere corazzato", "armatura pesante (8), costa 2 mura"], ram: ["Ariete", "corazza spessa (12), costa 5 mura"],
+      boss: ["Il Principe Nero", "capo dell’esercito, costa 20 mura"],
+    },
+    maps: {
+      erdo: ["Strada del bosco", "Una strada tortuosa nella faggeta, con molto spazio per le torri. Consigliata come prima battaglia."],
+      ret: ["Via dei prati", "Campo aperto con pochi alberi e lunghi rettilinei. Qui la catapulta vale molto."],
+      tolgyes: ["Gola delle querce", "Bosco fitto, strada lunga. I posti migliori vanno prima disboscati."],
+      malom: ["Gora del mulino", "Il torrente del mulino taglia in due la valle. La strada lo attraversa una volta, e sull’altra sponda lo spazio è poco."],
+      halasto: ["Peschiere", "Gli stagni dei monaci occupano l’interno delle curve. Pensa bene a dove costruire."],
+      szuret: ["Vendemmia", "L’esercito scende da nord, dalla collina dei vigneti. La prima curva è lontana dal castello."],
+      kigyo: ["Via del serpente", "La strada attraversa la valle tre volte. Una torre ben piazzata copre due tratti."],
+      folyo: ["Valle del fiume", "Una strada più lunga su tre ponti, ma il fiume ruba spazio e l’esercito è più tenace."],
+      vadaskert: ["Riserva di caccia reale", "Due laghetti in mezzo alla riserva. La lingua di terra tra loro è il posto migliore per costruire."],
+      lombhullas: ["Caduta delle foglie", "Una serpentina molto lunga e stretta. Tanto spazio, ma ovunque largo solo due caselle."],
+      hago: ["Passo montano", "Un pendio roccioso. Senza gli scalpellini c’è poco spazio per le torri."],
+      rev: ["Via del traghettatore", "La strada attraversa il fiume tre volte. Ai ponti l’esercito si ammassa."],
+      lap: ["Palude nebbiosa", "Una strada breve attraverso la palude, circondata da pozze. Poco tempo per sparare."],
+      hatar: ["Terre di confine", "Arrivano da oltre il fiume di confine. Sul bordo sinistro l’acqua toglie spazio ai primi tiri."],
+      ostrom: ["Anello d’assedio", "La strada gira attorno alla valle. Dal centro dell’anello ogni tratto è raggiungibile, se costruisci bene."],
+      fagyosrev: ["Guado gelato", "Un fiume ghiacciato e un prato innevato. La strada attraversa il ghiaccio proprio davanti al castello."],
+      hohago: ["Passo innevato", "Arrivano da sud, attraverso il passo. Bisogna trovare spazio tra rocce e abeti."],
+      jegto: ["Laghi ghiacciati", "Laghi ghiacciati all’interno delle curve. Il ghiaccio occupa i posti migliori."],
+      rovid: ["Sentiero breve", "Da nord piombano sul castello lungo un sentiero breve. Ogni torre conta."],
+      utolso: ["Ultima guardia", "Inverno, una strada breve, un solo ponte sul ghiaccio. L’assedio più duro."],
+    },
+    seasons: { summer: "Estate", autumn: "Autunno", winter: "Inverno" },
+    levels: [
+      ["Facile", "Un esercito più debole. Per imparare e provare le torri."],
+      ["Normale", "Le mappe alla loro forza base. Costruendo con giudizio si vincono tutte e venti."],
+      ["Difficile", "Nemici più resistenti di un decimo. Le ultime mappe perdonano pochi errori."],
+      ["Leggendario", "Nemici più resistenti di un quarto. Nelle ultime mappe anche la difesa migliore regge a fatica."],
+    ],
+    editions: [
+      ["Edizione base", "4 torri", "Quattro torri: arcieri, balestre, catapulta e calderone di pece. Un gioco più semplice e subito chiaro.", "edizione base"],
+      ["Edizione estesa", "8 difese", "Con quattro novità: la torre dello stendardo, la balista, e la fila di pali e la tagliola da piazzare sulla strada. Più decisioni, una difesa più articolata.", "edizione estesa"],
+    ],
+  },
+
+  es: {
+    ui: {
+      dec: ",", langAria: "Idioma", title: "Defensores del Castillo",
+      subIdle: "El asedio de Peñalta · tower defense medieval",
+      subGame: "Asedio de Peñalta · Mapa {n}: {map} · {lvl}{ed}",
+      lives: "Muralla", livesTip: "Muralla: cuántas brechas puede aguantar aún el castillo",
+      gold: "Oro", goldTip: "Oro: para construir y mejorar",
+      wave: "Oleada", waveTip: "Oleada: el ataque en curso",
+      canvasAria: "Campo de batalla: el camino va desde el borde izquierdo hasta la puerta de Peñalta",
+      ctrlAria: "Controles de la batalla", pause: "Pausa", resume: "Continuar", speed: "Velocidad {n}×", soundOn: "Sonido: sí", soundOff: "Sonido: no", menu: "Menú",
+      build: "Construir", scout: "Exploración",
+      keys: "[1]–[N] construir · [Espacio] pausa · [Intro] oleada · [U] mejorar · [F] velocidad · [Esc] cancelar",
+      startEyebrow: "Parte de guerra", startTitle: "El ejército del Príncipe Negro marcha sobre Peñalta",
+      startIntro: "Llegan en quince oleadas: bandidos, mercenarios, jinetes saqueadores, caballeros acorazados y arietes. Construye torres junto al camino, mejóralas y no dejes que caiga la muralla. Te esperan veinte mapas, de los prados de verano a los pasos de invierno, con asedios cada vez más duros.",
+      edition: "Edición", level: "Dificultad", mapsAria: "Mapas", toBattle: "¡A la batalla!", backToBattle: "Volver a la batalla",
+      nextMap: "Mapa siguiente", again: "Repetir este mapa", chooseMap: "Elegir mapa",
+      lvlN: "Nivel {n}", repaired: "Reparada", earlyStart: "Inicio anticipado +{n}",
+      lastWave: "La última oleada: ¡llega el Príncipe Negro!", waveIncoming: "Llega la oleada {n}",
+      bossNear: "¡El Príncipe Negro avanza hacia las puertas!", stakesBroken: "La hilera de estacas está rota",
+      wallHit: "−{n} muralla", waveRepelled: "Oleada rechazada · +{n} oro",
+      paused: "Pausa", pausedHint: "Espacio o el botón Pausa para continuar. También puedes construir en pausa.",
+      goldN: "{n} oro",
+      s_dmg: "Daño", s_pierce: "perforante", s_line: "en línea", s_aura: "Radio de efecto", s_range: "Alcance", s_boost: "Aceleración", s_rate: "Cadencia",
+      s_splash: "Impacto", s_min: "Zona muerta", s_slow: "Ralentización", s_hold: "Retención", s_rearm: "Rearme", s_hp: "Resistencia",
+      u_tiles: "casillas", u_sec: "s", u_rate: "/ s",
+      m_first: "Primero", m_strong: "Más fuerte", m_close: "Más cercano", target: "Objetivo:",
+      whereRoad: "una casilla de camino", whereFree: "una casilla libre",
+      hintTap: "Toca {where} y vuelve a tocar el mismo sitio para construir.",
+      hintClick: "Haz clic en {where}. Con Mayús+clic colocas varias seguidas. Clic derecho o Esc: cancelar.",
+      upgradeBtn: "Mejorar · {n} oro", maxed: "Totalmente mejorada",
+      buffHint: "Bajo un estandarte de guerra: +{n} % de cadencia.",
+      inspires: "Anima a {n} torres.", inspires1: "Anima a 1 torre.", inspiresNone: "Aún no anima a ninguna torre: construye torres a su alrededor.",
+      state: "Estado:", broken: "rota", repairBtn: "Reparar · {n} oro", kills: "Enemigos abatidos:", sellBtn: "Vender · +{n}",
+      rock: "Roca", tree: "Haya",
+      rockText: "Ocupa un sitio para construir. Los canteros la retiran por {n} de oro y después puedes levantar ahí una torre.",
+      treeText: "Ocupa un sitio para construir. Los leñadores la talan por {n} de oro y después puedes levantar ahí una torre.",
+      rockBtn: "Retirar · {n} oro", treeBtn: "Talar · {n} oro",
+      council: "Consejo de guerra", councilIdle: "Elige un mapa y la batalla podrá empezar.",
+      councilText: "Elige una torre arriba y colócala junto al camino. Puedes mejorar o vender la torre seleccionada y decidir a quién dispara.",
+      councilHint: "Las flechas apenas arañan la armadura de caballeros y arietes: contra ellos sirven la ballesta y la brea.",
+      councilExt: "Edición ampliada: la hilera de estacas y el cepo se colocan en el propio camino, y la torre del estandarte acelera las torres de alrededor.",
+      noMoreWaves: "No hay más oleadas en el horizonte. ¡Resiste hasta que caiga el último enemigo!",
+      nowArriving: "Llegando: oleada {n}", scoutWave: "Exploración: oleada {n}",
+      startFirst: "Lanzar la primera oleada", lastRunning: "La última oleada está en curso", marching: "El ejército avanza…", startWave: "Lanzar la oleada {n}",
+      earlyBonus: "inicio anticipado: +{n} oro",
+      cantTrap: "Las trampas van en el camino", cantBuild: "Aquí no se puede construir", poor: "No hay oro suficiente",
+      hpMul: "vida ×{m}", neverWon: "Aún sin defender", bestWin: "Récord: victoria {s}", bestWave: "Récord: hasta la oleada {n}",
+      diffAria: "Dificultad del mapa: {d} de 5",
+      t_diff: "dificultad {d}/5", t_road: "camino: {n} casillas", t_river: "río", t_frozen: "estanques helados", t_ponds: "estanques", t_rocky: "rocoso", t_forest: "bosque denso",
+      recCtx: "(nivel {lvl}, {ed})", startBtn: "A la batalla: {map} · {lvl}{ed}", extTag: "ampliada",
+      mapBanner: "{map} · prepara la defensa",
+      endTitleWin: "¡Peñalta resistió!", endTitleLose: "El castillo ha caído",
+      endWin3: "El ejército del Príncipe Negro se ha dispersado y la muralla apenas tiene un rasguño. Los cronistas hablarán mucho tiempo de esta defensa.",
+      endWin: "El ejército se ha dispersado, pero la muralla ha sufrido el asedio. Con una mejor colocación de las torres saldrás con menos daños.",
+      endLose: "La oleada {n} rompió la puerta. Prueba más ballestas contra las tropas acorazadas y brea en las curvas, donde el enemigo pasa mucho tiempo a tiro.",
+      st_wave: "Oleada", st_walls: "Muralla", st_kills: "Abatidos", st_towers: "Torres",
+      nextMapN: "Mapa siguiente: {map}", lastMapDone: " Era el último mapa, el más difícil.",
+    },
+    towers: {
+      archer: ["Torre de arqueros", "Barata y rápida, dispara a un solo objetivo. La armadura le resta mucho a sus flechas."],
+      crossbow: ["Bastión de ballestas", "Pesados virotes de hierro que atraviesan la armadura. Recarga despacio, pero llega lejos."],
+      catapult: ["Catapulta", "Lanza piedras a las tropas y hiere a todos alrededor del impacto. No puede disparar a corta distancia."],
+      tar: ["Caldero de brea", "Vierte brea hirviendo sobre el camino cercano. Sobre la mancha todos se ralentizan, el vertido quema y la armadura no protege. Si no hay nadie a quien rociar, la mancha se seca."],
+      banner: ["Torre del estandarte", "No dispara, pero su estandarte de guerra anima a las torres de alrededor: disparan y vierten más rápido. Varios estandartes no se suman y no afectan a las trampas."],
+      ballista: ["Balista", "Dispara una enorme lanza con punta de hierro que atraviesa a todos los que encuentra en línea recta. Rinde más a lo largo de un tramo de camino largo y recto. La armadura reduce su daño."],
+      stakes: ["Hilera de estacas", "Estacas afiladas en el camino. Quien las cruza sale herido y frenado, pero las estacas se desgastan, y un ariete las arrasa casi de una vez. Una hilera rota se puede reparar."],
+      beartrap: ["Cepo para osos", "Un cepo de dientes de hierro en el camino. Hiere y retiene al primero que lo pisa, los demás pasan de largo, y luego se rearma solo. No retiene al ariete ni al Príncipe Negro."],
+    },
+    enemies: {
+      bandit: ["Bandido", "débil, pero vienen muchos"], merc: ["Mercenario", "armadura ligera (3)"], rider: ["Jinete saqueador", "rápido"],
+      knight: ["Caballero acorazado", "armadura pesada (8), quita 2 de muralla"], ram: ["Ariete", "blindaje grueso (12), quita 5 de muralla"],
+      boss: ["El Príncipe Negro", "jefe del ejército, quita 20 de muralla"],
+    },
+    maps: {
+      erdo: ["Camino del bosque", "Un camino sinuoso por el hayedo, con mucho sitio para las torres. Recomendado para la primera batalla."],
+      ret: ["Camino de los prados", "Campo abierto con pocos árboles y largas rectas. Aquí la catapulta vale mucho."],
+      tolgyes: ["Desfiladero de los robles", "Bosque denso, camino largo. Los buenos sitios hay que talarlos primero."],
+      malom: ["Caz del molino", "El arroyo del molino parte el valle en dos. El camino lo cruza una vez, y en la otra orilla hay poco sitio."],
+      halasto: ["Estanques", "Los estanques de los monjes ocupan el interior de las curvas. Piensa bien dónde construyes."],
+      szuret: ["Vendimia", "El ejército baja desde el norte, por la colina de las viñas. La primera curva queda lejos del castillo."],
+      kigyo: ["Camino de la serpiente", "El camino cruza el valle tres veces. Una torre bien colocada cubre dos tramos."],
+      folyo: ["Valle del río", "Un camino más largo por tres puentes, pero el río quita sitio y el ejército es más duro."],
+      vadaskert: ["Coto real de caza", "Dos pequeños estanques en medio del coto. La lengua de tierra entre ellos es el mejor sitio para construir."],
+      lombhullas: ["Caída de las hojas", "Una serpentina muy larga y estrecha. Mucho sitio, pero en todas partes solo dos casillas de ancho."],
+      hago: ["Paso de montaña", "Una ladera rocosa. Sin los canteros hay poco sitio para las torres."],
+      rev: ["Camino del barquero", "El camino cruza el río tres veces. Junto a los puentes el ejército se amontona."],
+      lap: ["Pantano brumoso", "Un camino corto por el pantano, rodeado de charcas. Poco tiempo para disparar."],
+      hatar: ["Tierra fronteriza", "Llegan desde más allá del río fronterizo. En el borde izquierdo el agua quita sitio para los primeros disparos."],
+      ostrom: ["Anillo de asedio", "El camino rodea el valle. Desde el centro del anillo se alcanza cada tramo si construyes bien."],
+      fagyosrev: ["Vado helado", "Un río helado y un prado nevado. El camino cruza el hielo justo antes del castillo."],
+      hohago: ["Paso nevado", "Llegan del sur, por el paso. Hay que encontrar sitio entre rocas y abetos."],
+      jegto: ["Lagos helados", "Lagos helados en el interior de las curvas. El hielo ocupa los mejores sitios."],
+      rovid: ["Sendero corto", "Desde el norte se lanzan sobre el castillo por un sendero corto. Cada torre cuenta."],
+      utolso: ["Última guardia", "Invierno, un camino corto y un solo puente sobre el hielo. El asedio más duro."],
+    },
+    seasons: { summer: "Verano", autumn: "Otoño", winter: "Invierno" },
+    levels: [
+      ["Fácil", "Un ejército más débil. Para aprender y probar las torres."],
+      ["Normal", "Los mapas con su fuerza base. Construyendo con cabeza se pueden ganar los veinte."],
+      ["Difícil", "Enemigos una décima parte más duros. Los últimos mapas perdonan pocos errores."],
+      ["Legendario", "Enemigos una cuarta parte más duros. En los últimos mapas hasta la mejor defensa apenas aguanta."],
+    ],
+    editions: [
+      ["Edición básica", "4 torres", "Cuatro torres: arqueros, ballestas, catapulta y caldero de brea. Un juego más sencillo y fácil de entender.", "edición básica"],
+      ["Edición ampliada", "8 defensas", "Con cuatro novedades: la torre del estandarte, la balista, y la hilera de estacas y el cepo que se colocan en el camino. Más decisiones, una defensa más compleja.", "edición ampliada"],
+    ],
+  },
+};
+
+// The page shown on claude.ai starts in English; a copy opened from the local disk (or a dev server) starts in Hungarian.
+// Either way the player's own choice is remembered.
+const LOCAL_COPY = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+let lang = 'en', TX = L10N.en.ui;
+const tr = (k, p) => {
+  let s = TX[k] ?? L10N.en.ui[k] ?? k;
+  if (p) s = s.replace(/\{(\w+)\}/g, (m, n) => (p[n] ?? m));
+  return s;
+};
+function applyLang(id) {
+  lang = L10N[id] ? id : 'en';
+  const P = L10N[lang]; TX = P.ui;
+  for (const k in TOWERS) [TOWERS[k].name, TOWERS[k].desc] = P.towers[k];
+  for (const k in ENEMIES) [ENEMIES[k].name, ENEMIES[k].trait] = P.enemies[k];
+  for (const m of MAPS) [m.name, m.desc] = P.maps[m.id];
+  LEVELS.forEach((l, i) => { [l.name, l.desc] = P.levels[i]; });
+  EDITIONS.forEach((e, i) => { [e.name, e.short, e.desc, e.inl] = P.editions[i]; });
+  Object.assign(SEASON_NAMES, P.seasons);
+}
+
+// ---------- helpers ----------
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const circ = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); };
+const ell = (g, x, y, rx, ry, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); };
+function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function lerpAngle(a, b, t) { const d = ((b - a + Math.PI * 3) % TAU) - Math.PI; return a + d * t; }
+const fmt = n => String(Math.round(n * 10) / 10).replace('.', tr('dec'));
+const $ = id => document.getElementById(id);
+
+// ---------- map layout ----------
+const RIVER_HW = 0.92 * T;
+const riverX = (y, rv) => (rv.x + rv.amp * Math.sin(y / T * rv.freq + rv.phase)) * T;
+const riverHit = (x, y, rv) => Math.abs(x - riverX(y, rv)) < RIVER_HW;
+const inPond = (c, r, p) => ((c + 0.5 - p[0]) / p[2]) ** 2 + ((r + 0.5 - p[1]) / p[3]) ** 2 < 1;
+
+function buildMap(def) {
+  const grid = Array.from({ length: ROWS }, () => new Array(COLS).fill(0)); // 0 free, 1 path, 2 castle, 3 river, 4 tree, 5 rock
+  const P = def.path;
+  for (let i = 0; i < P.length - 1; i++) {
+    const [c0, r0] = P[i], [c1, r1] = P[i + 1];
+    const dc = Math.sign(c1 - c0), dr = Math.sign(r1 - r0);
+    let c = c0, r = r0;
+    for (;;) {
+      if (c >= 0 && c < COLS && r >= 0 && r < ROWS) grid[r][c] = 1;
+      if (c === c1 && r === r1) break;
+      c += dc; r += dr;
+    }
+  }
+  for (let r = CASTLE.r; r < CASTLE.r + CASTLE.h; r++) for (let c = CASTLE.c; c < CASTLE.c + CASTLE.w; c++) grid[r][c] = 2;
+  const bridges = [];
+  for (const p of def.ponds || []) {
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (grid[r][c] === 0 && inPond(c, r, p)) grid[r][c] = 3;
+  }
+  if (def.river) {
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      if (!riverHit((c + 0.5) * T, (r + 0.5) * T, def.river)) continue;
+      if (grid[r][c] === 0) grid[r][c] = 3;
+      else if (grid[r][c] === 1) {
+        const horiz = (c > 0 && grid[r][c - 1] === 1) || (c < COLS - 1 && grid[r][c + 1] === 1);
+        bridges.push({ c, r, horiz });
+      }
+    }
+  }
+  const rng = mulberry(def.seed);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const roll = rng(), kind = rng();
+    if (grid[r][c] !== 0) continue;
+    let near = false;
+    for (let dr = -1; dr <= 1 && !near; dr++) for (let dc = -1; dc <= 1; dc++) {
+      const rr = r + dr, cc = c + dc;
+      if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS && (grid[rr][cc] === 1 || grid[rr][cc] === 2)) { near = true; break; }
+    }
+    if (!near && roll < (def.trees ?? 0.24)) grid[r][c] = kind < 1 - (def.rocks ?? 0.2) ? 4 : 5;
+  }
+  const pts = P.map(([c, r]) => ({ x: (c + 0.5) * T, y: (r + 0.5) * T }));
+  const segs = []; let cum = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y);
+    segs.push({ x0: a.x, y0: a.y, x1: b.x, y1: b.y, len, cum, ang: Math.atan2(b.y - a.y, b.x - a.x) });
+    cum += len;
+  }
+  return { def, grid, bridges, pts, segs, len: cum };
+}
+
+function posAt(L, d) {
+  const s0 = L.segs[0];
+  if (d <= 0) return { x: s0.x0, y: s0.y0, ang: s0.ang };
+  for (const s of L.segs) {
+    if (d <= s.cum + s.len) { const f = (d - s.cum) / s.len; return { x: s.x0 + (s.x1 - s.x0) * f, y: s.y0 + (s.y1 - s.y0) * f, ang: s.ang }; }
+  }
+  const s = L.segs[L.segs.length - 1];
+  return { x: s.x1, y: s.y1, ang: s.ang };
+}
+
+// ---------- static map painting ----------
+const SEASONS = {
+  summer: { grass: [86, 12, 36, 10, 29, 5], blades: ['rgba(25,45,12,.35)', 'rgba(150,180,90,.22)'],
+    dots: ['rgba(240,226,150,.85)', 'rgba(240,226,150,.85)', 'rgba(235,235,245,.8)'],
+    trees: [['#24401a', '#355a22', '#4a7330']], leafHi: 'rgba(140,180,90,.35)',
+    bank: ['#8f7f52', '#5d6a3c'], water: ['#2c607f', 'rgba(90,150,180,.45)'], ripple: 'rgba(220,240,250,.35)',
+    road: ['#77573a', '#a5845b', 'rgba(190,160,115,.45)'] },
+  autumn: { grass: [50, 14, 34, 12, 30, 5], blades: ['rgba(70,45,10,.35)', 'rgba(225,185,95,.22)'],
+    dots: ['rgba(205,95,35,.85)', 'rgba(225,160,40,.85)', 'rgba(160,50,30,.8)'],
+    trees: [['#5a2a12', '#8a3f17', '#c0662a'], ['#5b4110', '#8d6a17', '#c69c2e'], ['#4a2218', '#7a3020', '#a8432f'], ['#2f3f1a', '#4d5a22', '#7a7a30']], leafHi: 'rgba(255,220,140,.3)',
+    bank: ['#8f7f52', '#6a5a2c'], water: ['#355f72', 'rgba(120,160,170,.4)'], ripple: 'rgba(230,235,230,.3)',
+    road: ['#6f5134', '#9c7b52', 'rgba(185,150,105,.45)'] },
+  winter: { grass: [205, 14, 14, 8, 83, 6], blades: ['rgba(110,130,150,.22)', 'rgba(255,255,255,.55)'],
+    dots: ['rgba(255,255,255,.95)', 'rgba(200,215,230,.9)'],
+    trees: [['#1c3324', '#27462f', '#335a3b']], leafHi: 'rgba(255,255,255,.9)', snow: true,
+    bank: ['#b7c3c9', '#93a5ae'], water: ['#7fa7bb', 'rgba(225,240,248,.55)'], ripple: 'rgba(255,255,255,.6)',
+    road: ['#7a6e62', '#a39582', 'rgba(240,244,248,.5)'] },
+};
+
+function paintMap(g, L) {
+  const rng = mulberry(L.def.seed * 97 + 3), pal = SEASONS[L.def.season || 'summer'], gr = pal.grass, rv = L.def.river;
+  g.fillStyle = `hsl(${gr[0] + gr[1] / 2},${gr[2] + gr[3] / 2}%,${gr[4] + gr[5] / 2}%)`; g.fillRect(0, 0, W, H);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    g.fillStyle = `hsl(${gr[0] + rng() * gr[1]},${gr[2] + rng() * gr[3]}%,${gr[4] + rng() * gr[5]}%)`;
+    g.fillRect(c * T, r * T, T, T);
+  }
+  g.lineWidth = 1.2;
+  for (let i = 0; i < 1400; i++) {
+    const x = rng() * W, y = rng() * H, l = 3 + rng() * 4;
+    g.strokeStyle = rng() < 0.5 ? pal.blades[0] : pal.blades[1];
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rng() - 0.5) * 3, y - l); g.stroke();
+  }
+  // flowers, fallen leaves or snow sparkle on free tiles
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const n = rng() < 0.35 ? 1 + Math.floor(rng() * 4) : 0;
+    for (let i = 0; i < n; i++) {
+      if (L.grid[r][c] !== 0) { rng(); rng(); rng(); continue; }
+      const x = c * T + 4 + rng() * (T - 8), y = r * T + 4 + rng() * (T - 8);
+      g.fillStyle = pal.dots[Math.floor(rng() * pal.dots.length)];
+      circ(g, x, y, 1.3); g.fill();
+    }
+  }
+  // ponds
+  for (const p of L.def.ponds || []) {
+    const cx = p[0] * T, cy = p[1] * T, rx = p[2] * T, ry = p[3] * T;
+    g.fillStyle = pal.bank[0]; ell(g, cx, cy, rx + 6, ry + 6); g.fill();
+    g.fillStyle = pal.bank[1]; ell(g, cx, cy, rx + 2, ry + 2); g.fill();
+    g.fillStyle = pal.water[0]; ell(g, cx, cy, rx, ry); g.fill();
+    g.fillStyle = pal.water[1]; ell(g, cx - rx * 0.15, cy - ry * 0.15, rx * 0.6, ry * 0.55); g.fill();
+    g.strokeStyle = pal.ripple; g.lineWidth = 1.2;
+    for (let i = 0; i < 5; i++) {
+      const a = rng() * TAU, d = rng() * 0.6, x = cx + Math.cos(a) * rx * d, y = cy + Math.sin(a) * ry * d;
+      g.beginPath();
+      if (pal.snow) { g.moveTo(x - 6, y - 2); g.lineTo(x, y + 1); g.lineTo(x + 5, y - 3); }
+      else { g.moveTo(x - 4, y); g.quadraticCurveTo(x, y - 2, x + 4, y); }
+      g.stroke();
+    }
+    if (!pal.snow) { // reeds
+      g.strokeStyle = '#3d5a22'; g.lineWidth = 1.4;
+      for (let i = 0; i < 7; i++) {
+        const a = rng() * TAU, x = cx + Math.cos(a) * (rx + 1), y = cy + Math.sin(a) * (ry + 1);
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rng() - 0.5) * 3, y - 7); g.stroke();
+      }
+    }
+  }
+  // river
+  if (rv) {
+    const line = (w, col) => {
+      g.lineWidth = w; g.strokeStyle = col; g.lineCap = 'round'; g.beginPath();
+      for (let y = -T; y <= H + T; y += 8) { const x = riverX(y, rv); if (y === -T) g.moveTo(x, y); else g.lineTo(x, y); }
+      g.stroke();
+    };
+    line(RIVER_HW * 2 + 12, pal.bank[0]);
+    line(RIVER_HW * 2 + 4, pal.bank[1]);
+    line(RIVER_HW * 2, pal.water[0]);
+    line(RIVER_HW * 1.1, pal.water[1]);
+    g.strokeStyle = pal.ripple; g.lineWidth = 1.2;
+    for (let i = 0; i < 40; i++) {
+      const y = rng() * H, x = riverX(y, rv) + (rng() - 0.5) * RIVER_HW * 1.4;
+      g.beginPath();
+      if (pal.snow) { g.moveTo(x - 6, y - 2); g.lineTo(x, y + 1); g.lineTo(x + 5, y - 3); }
+      else { g.moveTo(x - 4, y); g.quadraticCurveTo(x, y - 2, x + 4, y); }
+      g.stroke();
+    }
+  }
+  // road
+  const pts = L.pts;
+  const road = (w, col) => {
+    g.lineWidth = w; g.strokeStyle = col; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i].x, pts[i].y); g.stroke();
+  };
+  road(T * 1.02, 'rgba(35,25,10,.3)');
+  road(T * 0.88, pal.road[0]);
+  road(T * 0.74, pal.road[1]);
+  road(T * 0.3, pal.road[2]);
+  for (const s of L.segs) {
+    const n = Math.floor(s.len / 9), nx = -Math.sin(s.ang), ny = Math.cos(s.ang);
+    for (let i = 0; i < n; i++) {
+      const f = rng(), off = (rng() - 0.5) * T * 0.6;
+      const x = s.x0 + (s.x1 - s.x0) * f + nx * off, y = s.y0 + (s.y1 - s.y0) * f + ny * off;
+      g.fillStyle = rng() < 0.5 ? 'rgba(110,82,52,.7)' : 'rgba(200,175,130,.6)';
+      ell(g, x, y, 1.2 + rng() * 1.4, 0.9 + rng(), rng() * 3); g.fill();
+    }
+  }
+  // bridges
+  for (const b of L.bridges) {
+    g.save(); g.translate((b.c + 0.5) * T, (b.r + 0.5) * T); if (!b.horiz) g.rotate(Math.PI / 2);
+    g.fillStyle = '#6e4a2b'; g.fillRect(-T / 2 - 1, -T * 0.42, T + 2, T * 0.84);
+    g.strokeStyle = 'rgba(40,25,12,.6)'; g.lineWidth = 1;
+    for (let x = -T / 2 + 4; x < T / 2; x += 5) { g.beginPath(); g.moveTo(x, -T * 0.42); g.lineTo(x, T * 0.42); g.stroke(); }
+    g.fillStyle = '#4a2f19'; g.fillRect(-T / 2 - 1, -T * 0.47, T + 2, 4); g.fillRect(-T / 2 - 1, T * 0.43, T + 2, 4);
+    g.restore();
+  }
+  // trees and rocks
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const v = L.grid[r][c];
+    if (v === 4) drawTree(g, (c + 0.5) * T, (r + 0.5) * T, mulberry(c * 131 + r * 7 + L.def.seed), pal);
+    else if (v === 5) drawRock(g, (c + 0.5) * T, (r + 0.5) * T, mulberry(c * 59 + r * 13 + L.def.seed), pal);
+  }
+  drawCastle(g);
+  // vignette
+  const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.62);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(15,10,5,.38)');
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+}
+
+function drawTree(g, x, y, rng, pal = SEASONS.summer) {
+  const s = 0.85 + rng() * 0.3;
+  g.fillStyle = 'rgba(0,0,0,.3)'; ell(g, x + 4, y + 6, 15 * s, 11 * s); g.fill();
+  const cols = pal.trees[Math.floor(rng() * pal.trees.length)];
+  if (pal.snow) { // fir seen from above: a star of layered branches
+    for (let i = 0; i < 3; i++) {
+      const rad = (14 - i * 4) * s, n = 8;
+      g.fillStyle = cols[i]; g.beginPath();
+      for (let k = 0; k < n * 2; k++) { const a = k / (n * 2) * TAU + i * 0.3, rr = k % 2 ? rad * 0.62 : rad; g.lineTo(x - i + Math.cos(a) * rr, y - i * 2 + Math.sin(a) * rr); }
+      g.closePath(); g.fill();
+    }
+    g.fillStyle = pal.leafHi;
+    for (let k = 0; k < 4; k++) { circ(g, x - 6 * s + rng() * 8 * s, y - 8 * s + rng() * 8 * s, (1.6 + rng() * 1.6) * s); g.fill(); }
+    return;
+  }
+  for (let i = 0; i < 3; i++) {
+    g.fillStyle = cols[i];
+    circ(g, x + (rng() - 0.5) * 7 - i, y + (rng() - 0.5) * 7 - i * 2, (14 - i * 3.2) * s); g.fill();
+  }
+  g.fillStyle = pal.leafHi; circ(g, x - 4 * s, y - 6 * s, 3.5 * s); g.fill();
+}
+function drawRock(g, x, y, rng, pal = SEASONS.summer) {
+  g.fillStyle = 'rgba(0,0,0,.3)'; ell(g, x + 3, y + 5, 13, 8); g.fill();
+  const n = 7, pts = [];
+  for (let i = 0; i < n; i++) { const a = i / n * TAU, rr = 9 + rng() * 5; pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.75]); }
+  g.fillStyle = '#7d7a72'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill();
+  g.strokeStyle = '#46443f'; g.lineWidth = 1.5; g.stroke();
+  g.fillStyle = pal.snow ? 'rgba(250,252,255,.92)' : 'rgba(230,225,210,.28)';
+  ell(g, x - 2, y - 3, pal.snow ? 8 : 5, pal.snow ? 4.5 : 3, -0.3); g.fill();
+}
+function drawCastle(g) {
+  const x = CASTLE.c * T, y = CASTLE.r * T, w = CASTLE.w * T, h = CASTLE.h * T;
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 2, y - 2, w, h + 14);
+  g.fillStyle = '#9b968a'; g.fillRect(x + 6, y - 8, w - 6, h + 16);
+  g.strokeStyle = 'rgba(70,64,56,.55)'; g.lineWidth = 1;
+  for (let yy = y - 8, row = 0; yy < y + h + 8; yy += 8, row++) {
+    g.beginPath(); g.moveTo(x + 6, yy); g.lineTo(x + w, yy); g.stroke();
+    for (let xx = x + 6 + (row % 2 ? 0 : 6); xx < x + w; xx += 12) { g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx, yy + 8); g.stroke(); }
+  }
+  // wall walk + merlons on the inner edge
+  g.fillStyle = '#b5b0a4';
+  for (let yy = y - 6; yy < y + h + 6; yy += 9) g.fillRect(x + 6, yy, 6, 5);
+  // keep
+  g.fillStyle = '#bdb8ac'; rrect(g, x + 28, y + 26, 44, 68, 3); g.fill();
+  g.strokeStyle = '#5a554c'; g.lineWidth = 2; g.stroke();
+  g.fillStyle = '#8f2a22'; rrect(g, x + 34, y + 32, 32, 56, 2); g.fill();
+  g.strokeStyle = 'rgba(40,10,8,.5)'; g.lineWidth = 1;
+  for (let yy = y + 36; yy < y + 88; yy += 5) { g.beginPath(); g.moveTo(x + 34, yy); g.lineTo(x + 66, yy); g.stroke(); }
+  g.fillStyle = '#6e1f19'; g.fillRect(x + 49, y + 32, 2, 56);
+  // corner towers
+  for (const ty of [y - 6, y + h + 6]) {
+    g.fillStyle = '#a8a397'; circ(g, x + 14, ty, 15); g.fill(); g.strokeStyle = '#4f4a42'; g.lineWidth = 2; g.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a0 = i / 8 * TAU, a1 = a0 + TAU / 8;
+      g.fillStyle = i % 2 ? '#7f241d' : '#a3352b';
+      g.beginPath(); g.moveTo(x + 14, ty); g.lineTo(x + 14 + Math.cos(a0) * 11, ty + Math.sin(a0) * 11); g.lineTo(x + 14 + Math.cos(a1) * 11, ty + Math.sin(a1) * 11); g.closePath(); g.fill();
+    }
+    g.fillStyle = '#e3ab3f'; circ(g, x + 14, ty, 2); g.fill();
+  }
+  // gate
+  const gy = (5 + 0.5) * T;
+  g.fillStyle = '#7a756a'; g.fillRect(x - 2, gy - 18, 14, 36);
+  g.fillStyle = '#24170d'; g.fillRect(x + 1, gy - 13, 9, 26);
+  g.strokeStyle = '#555049'; g.lineWidth = 1;
+  for (let yy = gy - 10; yy < gy + 13; yy += 4) { g.beginPath(); g.moveTo(x + 1, yy); g.lineTo(x + 10, yy); g.stroke(); }
+}
+
+// ---------- sprites ----------
+const ROOFS = [['#a8432f', '#80301f'], ['#356799', '#264c74'], ['#c6942f', '#97701d']];
+function drawTowerShape(g, type, level, angle, anim, t, ready) {
+  if (TOWERS[type].road) { drawTrapShape(g, type, level, true, null); return; }
+  g.fillStyle = 'rgba(0,0,0,.3)'; rrect(g, -14, -12, 33, 32, 6); g.fill();
+  g.fillStyle = type === 'tar' ? '#7f796d' : '#908b7f'; rrect(g, -16, -16, 32, 32, 5); g.fill();
+  g.lineWidth = 2; g.strokeStyle = '#4a463f'; g.stroke();
+  g.strokeStyle = 'rgba(60,56,50,.45)'; g.lineWidth = 1; g.beginPath();
+  g.moveTo(-15, -5.5); g.lineTo(15, -5.5); g.moveTo(-15, 5.5); g.lineTo(15, 5.5);
+  g.moveTo(-4, -15); g.lineTo(-4, -5.5); g.moveTo(7, -5.5); g.lineTo(7, 5.5); g.moveTo(-8, 5.5); g.lineTo(-8, 15); g.moveTo(5, 5.5); g.lineTo(5, 15);
+  g.stroke();
+  g.strokeStyle = 'rgba(255,250,235,.25)'; g.beginPath(); g.moveTo(-14.5, 14); g.lineTo(-14.5, -14.5); g.lineTo(14, -14.5); g.stroke();
+
+  if (type === 'archer') {
+    const roof = ROOFS[level - 1];
+    g.fillStyle = '#5b3d24'; g.beginPath();
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + TAU / 16; const px = Math.cos(a) * 13.5, py = Math.sin(a) * 13.5; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.closePath(); g.fill();
+    for (let i = 0; i < 8; i++) {
+      const a0 = i / 8 * TAU + TAU / 16, a1 = a0 + TAU / 8;
+      g.fillStyle = (i >= 3 && i <= 6) ? roof[0] : roof[1];
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a0) * 11.5, Math.sin(a0) * 11.5); g.lineTo(Math.cos(a1) * 11.5, Math.sin(a1) * 11.5); g.closePath(); g.fill();
+    }
+    const wv = Math.sin(t * 6) * 2;
+    g.strokeStyle = '#3a2a1a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -21); g.stroke();
+    g.fillStyle = roof[0]; g.beginPath(); g.moveTo(0, -21); g.quadraticCurveTo(6, -20 + wv, 12, -18 + wv * 0.6); g.lineTo(0, -15); g.closePath(); g.fill();
+    g.fillStyle = '#e8c56a'; circ(g, 0, 0, 2); g.fill();
+  } else if (type === 'crossbow') {
+    g.fillStyle = '#6a6458'; circ(g, 0, 0, 12); g.fill(); g.strokeStyle = '#3e3a33'; g.lineWidth = 1.5; g.stroke();
+    g.save(); g.rotate(angle);
+    g.fillStyle = '#4d3320'; g.fillRect(-12, -3, 23, 6);
+    g.fillStyle = '#7b5634'; g.fillRect(-12, -1.8, 23, 3.6);
+    g.strokeStyle = ['#5a3a20', '#4a4a52', '#26262c'][level - 1]; g.lineWidth = 3; g.lineCap = 'round';
+    g.beginPath(); g.arc(-2, 0, 14, -0.95, 0.95); g.stroke();
+    const pull = ready ? -8 : 4;
+    g.strokeStyle = '#eadcc0'; g.lineWidth = 1; g.lineCap = 'butt';
+    g.beginPath(); g.moveTo(6.1, -11.4); g.lineTo(pull, 0); g.lineTo(6.1, 11.4); g.stroke();
+    if (ready) {
+      g.strokeStyle = '#2b2b2b'; g.lineWidth = 2; g.beginPath(); g.moveTo(pull, 0); g.lineTo(15, 0); g.stroke();
+      g.fillStyle = '#b9c0c6'; g.beginPath(); g.moveTo(19, 0); g.lineTo(14, -2.5); g.lineTo(14, 2.5); g.closePath(); g.fill();
+    }
+    g.restore();
+  } else if (type === 'catapult') {
+    g.save(); g.rotate(angle);
+    g.fillStyle = '#2e2219'; g.fillRect(-12, -13, 7, 3); g.fillRect(5, -13, 7, 3); g.fillRect(-12, 10, 7, 3); g.fillRect(5, 10, 7, 3);
+    g.fillStyle = '#5b3d24'; g.fillRect(-13, -10, 26, 4); g.fillRect(-13, 6, 26, 4);
+    g.fillStyle = '#6f4b2c'; g.fillRect(-3, -10, 4, 20);
+    const p = anim > 0.7 ? (1 - anim) / 0.3 : anim / 0.7;
+    const cp = Math.cos(p * Math.PI);
+    const ex = -1 - 17 * cp, cx = -1 + 6 * cp;
+    g.fillStyle = '#55524c'; g.fillRect(cx - 3.5, -4.5, 7, 9);
+    g.strokeStyle = '#8a6038'; g.lineWidth = 3.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx, 0); g.lineTo(ex, 0); g.stroke(); g.lineCap = 'butt';
+    g.fillStyle = '#3d2a1a'; circ(g, ex, 0, 3.8); g.fill();
+    if (anim < 0.05) { g.fillStyle = '#a19c92'; circ(g, ex, 0, 2.7); g.fill(); }
+    if (level > 1) { g.fillStyle = '#9aa0a6'; g.fillRect(-13, -10, 3, 4); g.fillRect(-13, 6, 3, 4); }
+    if (level > 2) { g.fillRect(10, -10, 3, 4); g.fillRect(10, 6, 3, 4); }
+    g.restore();
+  } else if (type === 'banner') {
+    g.fillStyle = '#6b4a2b'; circ(g, 0, 2, 10.5); g.fill(); g.strokeStyle = '#3e2a17'; g.lineWidth = 1.5; g.stroke();
+    g.strokeStyle = 'rgba(40,26,14,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-9, 2); g.lineTo(9, 2); g.moveTo(-7, -3.5); g.lineTo(7, -3.5); g.moveTo(-7, 7.5); g.lineTo(7, 7.5); g.stroke();
+    const wv = Math.sin(t * 5) * 2.2, wv2 = Math.sin(t * 5 + 1.4) * 2.2, col = ['#a5312a', '#8c2a7a', '#c6942f'][level - 1];
+    g.strokeStyle = '#2e1f12'; g.lineWidth = 2; g.beginPath(); g.moveTo(-5, 4); g.lineTo(-5, -25); g.stroke();
+    g.fillStyle = '#e3ab3f'; circ(g, -5, -25.5, 1.8); g.fill();
+    g.fillStyle = col; g.beginPath(); g.moveTo(-4, -24);
+    g.quadraticCurveTo(4, -25 + wv, 15, -23 + wv2); g.lineTo(10, -17.5 + wv2 * 0.6); g.lineTo(15, -12 + wv2);
+    g.quadraticCurveTo(4, -13 + wv, -4, -12); g.closePath(); g.fill();
+    g.strokeStyle = '#e3ab3f'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = '#e3ab3f'; g.beginPath(); g.moveTo(3, -21 + wv * 0.5); g.lineTo(5.5, -18 + wv * 0.5); g.lineTo(3, -15 + wv * 0.5); g.lineTo(0.5, -18 + wv * 0.5); g.closePath(); g.fill();
+  } else if (type === 'ballista') {
+    g.save(); g.rotate(angle);
+    g.fillStyle = '#5b3d24'; rrect(g, -13, -11, 24, 22, 2); g.fill(); g.strokeStyle = '#3a2716'; g.lineWidth = 1.2; g.stroke();
+    g.strokeStyle = 'rgba(30,20,10,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-13, -4); g.lineTo(11, -4); g.moveTo(-13, 4); g.lineTo(11, 4); g.stroke();
+    g.fillStyle = '#2e2219'; circ(g, -9, -11, 2.4); g.fill(); circ(g, -9, 11, 2.4); g.fill();
+    g.fillStyle = '#7b5634'; g.fillRect(-14, -2.6, 28, 5.2);
+    g.strokeStyle = ['#6b4a2b', '#5a5a62', '#2e2e34'][level - 1]; g.lineWidth = 4; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(8, 0); g.quadraticCurveTo(9, -10, 3, -17); g.moveTo(8, 0); g.quadraticCurveTo(9, 10, 3, 17); g.stroke();
+    const pull = ready ? -9 : 2;
+    g.strokeStyle = '#eadcc0'; g.lineWidth = 1.1; g.lineCap = 'butt';
+    g.beginPath(); g.moveTo(3, -17); g.lineTo(pull, 0); g.lineTo(3, 17); g.stroke();
+    if (ready) {
+      g.strokeStyle = '#4a321c'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(pull, 0); g.lineTo(20, 0); g.stroke();
+      g.fillStyle = '#b9c0c6'; g.beginPath(); g.moveTo(26, 0); g.lineTo(19, -3.2); g.lineTo(19, 3.2); g.closePath(); g.fill();
+    }
+    g.restore();
+  } else {
+    const glow = 0.6 + 0.4 * Math.sin(t * 5);
+    const gr = g.createRadialGradient(0, 3, 2, 0, 3, 17);
+    gr.addColorStop(0, `rgba(255,150,40,${0.6 * glow})`); gr.addColorStop(1, 'rgba(255,120,30,0)');
+    g.fillStyle = gr; circ(g, 0, 3, 17); g.fill();
+    g.strokeStyle = '#4a2e18'; g.lineWidth = 3; g.beginPath(); g.moveTo(-11, 9); g.lineTo(11, 13); g.moveTo(-11, 13); g.lineTo(11, 9); g.stroke();
+    g.fillStyle = '#262220'; circ(g, 0, 0, 11.5); g.fill();
+    g.strokeStyle = ['#5d5850', '#6c6a66', '#8f7a45'][level - 1]; g.lineWidth = 2.5; g.stroke();
+    g.fillStyle = '#3a240e'; circ(g, 0, 0, 8.5); g.fill();
+    g.fillStyle = 'rgba(255,190,90,.25)'; ell(g, -2.5, -2.5, 4, 2.2, -0.6); g.fill();
+    for (let i = 0; i < 3; i++) {
+      const ph = (t * 1.3 + i * 0.37) % 1, bx = Math.cos(i * 2.1) * 4, by = Math.sin(i * 2.1) * 4;
+      g.strokeStyle = `rgba(255,200,120,${0.55 * (1 - ph)})`; g.lineWidth = 1; circ(g, bx, by, 1 + ph * 2.5); g.stroke();
+    }
+  }
+  for (let i = 0; i < level; i++) {
+    g.fillStyle = '#e3ab3f'; g.strokeStyle = '#4a3410'; g.lineWidth = 1;
+    circ(g, -6 + i * 6, 14, 2); g.fill(); g.stroke();
+  }
+}
+
+// Road traps. Local x runs along the road; tw (optional) carries the live state: wear for stakes, armed/rearm for the bear trap.
+function drawTrapShape(g, type, level, horiz, tw) {
+  g.save(); if (!horiz) g.rotate(Math.PI / 2);
+  if (type === 'stakes') {
+    const max = TOWERS.stakes.levels[level - 1].hp, f = tw ? Math.max(0, tw.hp) / max : 1;
+    const standing = f <= 0 ? 0 : Math.ceil(f * 4), xs = [-12, -4, 4, 12];
+    if (f > 0) { g.strokeStyle = '#4a321c'; g.lineWidth = 3.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(-15, 0); g.lineTo(15, 0); g.stroke(); }
+    xs.forEach((x, i) => {
+      if (i < standing) {
+        g.lineCap = 'round';
+        g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 3, -9); g.lineTo(x + 6, 12); g.moveTo(x + 5, -9); g.lineTo(x - 2, 12); g.stroke();
+        g.strokeStyle = ['#8a6038', '#7a5532', '#6b4a2b'][level - 1]; g.lineWidth = 2.6;
+        g.beginPath(); g.moveTo(x - 4, -11); g.lineTo(x + 4, 11); g.moveTo(x + 4, -11); g.lineTo(x - 4, 11); g.stroke();
+        g.fillStyle = level > 2 ? '#c9ced3' : '#e2cfa6';
+        for (const [px, py] of [[x - 4, -11], [x + 4, -11], [x - 4, 11], [x + 4, 11]]) { circ(g, px, py, 1.3); g.fill(); }
+      } else {
+        g.strokeStyle = f <= 0 ? '#4c4238' : '#6b5a44'; g.lineWidth = 2; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(x - 5, -3 + i % 2 * 5); g.lineTo(x + 3, -6 + i % 2 * 5); g.moveTo(x - 2, 4 - i % 2 * 3); g.lineTo(x + 5, 7 - i % 2 * 3); g.stroke();
+      }
+    });
+    g.lineCap = 'butt';
+  } else {
+    const armed = !tw || tw.cd <= 0;
+    g.strokeStyle = '#3a3630'; g.lineWidth = 1.2; g.setLineDash([2, 1.5]);
+    g.beginPath(); g.moveTo(8, 3); g.quadraticCurveTo(13, 9, 15, 13); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#4a321c'; circ(g, 15, 13, 2.2); g.fill();
+    const iron = ['#55524c', '#5f5d5a', '#7a6a3e'][level - 1];
+    if (armed) {
+      g.fillStyle = 'rgba(0,0,0,.25)'; circ(g, 1, 1.5, 11); g.fill();
+      g.strokeStyle = iron; g.lineWidth = 2.4; circ(g, 0, 0, 10); g.stroke();
+      g.fillStyle = '#c9c4b8';
+      for (let i = 0; i < 12; i++) {
+        const a = i / 12 * TAU, c = Math.cos(a), s = Math.sin(a);
+        g.beginPath(); g.moveTo(c * 9, s * 9); g.lineTo(c * 5.5 - s * 1.4, s * 5.5 + c * 1.4); g.lineTo(c * 9 - s * 2.2, s * 9 + c * 2.2); g.closePath(); g.fill();
+      }
+      g.fillStyle = '#6e6a62'; g.fillRect(-2.6, -2.6, 5.2, 5.2); g.strokeStyle = '#2f2c28'; g.lineWidth = 1; g.strokeRect(-2.6, -2.6, 5.2, 5.2);
+    } else {
+      g.fillStyle = 'rgba(0,0,0,.25)'; ell(g, 1, 1.5, 11, 4); g.fill();
+      g.strokeStyle = iron; g.lineWidth = 2.6; ell(g, 0, 0, 10, 3.2); g.stroke();
+      g.strokeStyle = '#c9c4b8'; g.lineWidth = 1.2; g.beginPath();
+      for (let i = 0; i <= 10; i++) { const x = -8 + i * 1.6; i ? g.lineTo(x, i % 2 ? -1.6 : 1.6) : g.moveTo(x, 1.6); }
+      g.stroke();
+      if (tw && !tw.held) {
+        const st = TOWERS.beartrap.levels[level - 1], p = 1 - tw.cd / st.cd;
+        g.strokeStyle = 'rgba(227,171,63,.85)'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 13, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0, Math.min(1, p))); g.stroke();
+      }
+    }
+  }
+  g.restore();
+  for (let i = 0; i < level; i++) {
+    g.fillStyle = '#e3ab3f'; g.strokeStyle = '#4a3410'; g.lineWidth = 1;
+    circ(g, horiz ? -14 + i * 4.5 : -16, horiz ? -16 : -6 + i * 4.5, 1.7); g.fill(); g.stroke();
+  }
+}
+
+function drawEnemyShape(g, type, ang, walk) {
+  const sw = Math.sin(walk), sz = ENEMIES[type].size;
+  g.save(); g.rotate(ang);
+  g.fillStyle = 'rgba(0,0,0,.28)';
+  if (type === 'ram' || type === 'rider') ell(g, 2, 3, sz * 1.15, sz * 0.6); else ell(g, 2, 3, sz * 0.8, sz * 1.0);
+  g.fill();
+  const legs = (col, d = 3) => { g.fillStyle = col; ell(g, sw * d, -2.6, 2.6, 1.6); g.fill(); ell(g, -sw * d, 2.6, 2.6, 1.6); g.fill(); };
+  switch (type) {
+    case 'bandit':
+      legs('#3b2a1a');
+      g.fillStyle = '#6e4c2c'; ell(g, 0, 0, 4, 6.5); g.fill();
+      g.fillStyle = '#4a331e'; circ(g, 0.3, 0, 3.6); g.fill();
+      g.fillStyle = '#caa27a'; circ(g, 1.9, 0, 1.5); g.fill();
+      g.strokeStyle = '#c8ccd0'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(2, 5); g.lineTo(8, 5.6); g.stroke();
+      break;
+    case 'merc':
+      legs('#33302c');
+      g.strokeStyle = '#6b4a2a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-6, 5); g.lineTo(13, 5); g.stroke();
+      g.strokeStyle = '#c9cdd2'; g.beginPath(); g.moveTo(13, 5); g.lineTo(17, 5); g.stroke();
+      g.fillStyle = '#5d6166'; ell(g, 0, 0, 4.5, 7); g.fill();
+      g.fillStyle = '#7a3b22'; circ(g, 2, -6, 4.6); g.fill(); g.strokeStyle = '#c9a24a'; g.lineWidth = 1; g.stroke();
+      g.fillStyle = '#c9a24a'; circ(g, 2, -6, 1.2); g.fill();
+      g.fillStyle = '#9ea4aa'; circ(g, 0.5, 0, 3.6); g.fill(); g.strokeStyle = '#55595e'; g.stroke();
+      break;
+    case 'rider': {
+      g.fillStyle = '#4a2f19';
+      for (const [lx, ly] of [[7, -3.5], [7, 3.5], [-7, -3.5], [-7, 3.5]]) { ell(g, lx + (ly > 0 ? sw : -sw) * 2, ly, 2.2, 1.3); g.fill(); }
+      g.strokeStyle = '#2e1c0f'; g.lineWidth = 2; g.beginPath(); g.moveTo(-10, 0); g.lineTo(-15, sw * 2); g.stroke();
+      g.fillStyle = '#7a4b26'; ell(g, 0, 0, 11, 4.6); g.fill();
+      g.fillStyle = '#6a3f1f'; ell(g, 12, 0, 4.2, 2.6); g.fill();
+      g.strokeStyle = '#2e1c0f'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(4, 0); g.lineTo(10, 0); g.stroke();
+      g.fillStyle = '#8e2c28'; ell(g, -1.5, 0, 3.6, 6); g.fill();
+      g.fillStyle = '#7b7f84'; circ(g, -1, 0, 2.6); g.fill();
+      g.strokeStyle = '#d6d9dd'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-1, 5.5); g.lineTo(9, 7); g.stroke();
+      break;
+    }
+    case 'knight':
+      legs('#55595f');
+      g.fillStyle = '#26407a'; ell(g, -3.2, 0, 4.2, 7.6); g.fill();
+      g.strokeStyle = '#d6d9dd'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(2, 7); g.lineTo(13, 7.5); g.stroke();
+      g.fillStyle = '#b8bdc3'; ell(g, 0, 0, 4.8, 8); g.fill(); g.strokeStyle = '#6f757c'; g.lineWidth = 1; g.stroke();
+      g.fillStyle = '#efe6d2'; g.beginPath(); g.moveTo(5, -11); g.lineTo(-2, -11); g.lineTo(-3, -7); g.lineTo(1, -3.5); g.lineTo(5, -7); g.closePath(); g.fill();
+      g.strokeStyle = '#a5312a'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(1.5, -10.5); g.lineTo(1.5, -4.5); g.moveTo(-1.5, -8); g.lineTo(4.5, -8); g.stroke();
+      g.fillStyle = '#dadde1'; circ(g, 0.5, 0, 4); g.fill(); g.strokeStyle = '#3a3d42'; g.lineWidth = 1; g.beginPath(); g.moveTo(2.5, -2.5); g.lineTo(2.5, 2.5); g.stroke();
+      break;
+    case 'ram':
+      g.fillStyle = '#2a1e15'; g.fillRect(-12, -9.5, 6, 3); g.fillRect(6, -9.5, 6, 3); g.fillRect(-12, 6.5, 6, 3); g.fillRect(6, 6.5, 6, 3);
+      g.fillStyle = '#4f4f55'; rrect(g, 11, -3.5, 8, 7, 2); g.fill();
+      g.fillStyle = '#7d7d84'; ell(g, 17, -4, 2, 1.2); g.fill(); ell(g, 17, 4, 2, 1.2); g.fill();
+      g.fillStyle = '#6b4a2b'; rrect(g, -15, -7.5, 28, 15, 2); g.fill();
+      g.strokeStyle = '#4a321c'; g.lineWidth = 1;
+      for (let x = -11; x < 13; x += 4) { g.beginPath(); g.moveTo(x, -7.5); g.lineTo(x, 7.5); g.stroke(); }
+      g.strokeStyle = '#3e2a17'; g.lineWidth = 2; g.beginPath(); g.moveTo(-15, 0); g.lineTo(13, 0); g.stroke();
+      break;
+    case 'boss':
+      legs('#1b1a1f', 4);
+      g.fillStyle = '#7d1712'; ell(g, -4.5, 0, 6, 11); g.fill();
+      g.strokeStyle = '#d9dde2'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(3, 9); g.lineTo(21, 9); g.stroke();
+      g.strokeStyle = '#c9a14a'; g.lineWidth = 2; g.beginPath(); g.moveTo(4, 6); g.lineTo(4, 12); g.stroke();
+      g.fillStyle = '#2b2a30'; ell(g, 0, 0, 6.5, 10.5); g.fill(); g.strokeStyle = '#8a6c2a'; g.lineWidth = 1.2; g.stroke();
+      g.fillStyle = '#1b1a1f'; circ(g, 1, 0, 5.2); g.fill();
+      g.strokeStyle = '#e3ab3f'; g.lineWidth = 1.6; circ(g, 1, 0, 4); g.stroke();
+      g.fillStyle = '#e3ab3f'; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; circ(g, 1 + Math.cos(a) * 4.6, Math.sin(a) * 4.6, 1.2); g.fill(); }
+      break;
+  }
+  g.restore();
+}
+
+// ---------- state ----------
+const cv = $('cv'), ctx = cv.getContext('2d');
+const bg = document.createElement('canvas');
+const S = {
+  L: buildMap(MAPS[0]), mapIdx: 0, k: 1,
+  gold: START_GOLD, lives: START_LIVES, wave: 0, time: 0, speed: 1, paused: false,
+  enemies: [], towers: [], proj: [], parts: [], texts: [], fx: [], queue: [],
+  build: null, sel: null, hover: null, armed: null,
+  running: false, over: false, kills: 0, built: 0, bonusGiven: true, shake: 0, banner: null, uid: 0, level: 1, edition: 0,
+};
+const ui = { dirty: true, last: 0, info: '', scoutKey: '' };
+
+function resetState(idx) {
+  Object.assign(S, {
+    L: buildMap(MAPS[idx]), mapIdx: idx, level: levelIdx, edition: editionIdx,
+    gold: START_GOLD, lives: START_LIVES, wave: 0, time: 0, paused: false,
+    enemies: [], towers: [], proj: [], parts: [], texts: [], fx: [], queue: [],
+    build: null, sel: null, hover: null, armed: null,
+    running: true, over: false, kills: 0, built: 0, bonusGiven: true, shake: 0, banner: null,
+  });
+  renderBg(); ui.dirty = true; ui.scoutKey = '';
+}
+
+function renderBg() {
+  bg.width = cv.width; bg.height = cv.height;
+  const g = bg.getContext('2d'); g.setTransform(S.k, 0, 0, S.k, 0, 0); paintMap(g, S.L);
+}
+function resize() {
+  const rect = cv.getBoundingClientRect();
+  if (!rect.width) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const pw = Math.max(1, Math.round(rect.width * dpr)), ph = Math.round(pw * H / W);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; S.k = pw / W; renderBg(); }
+}
+
+// ---------- audio ----------
+let AC = null, soundOn = true, noiseBuf = null; const lastS = {};
+function ensureAudio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+}
+function tone(f, dur, type, vol, slide, delay = 0) {
+  const t0 = AC.currentTime + delay, o = AC.createOscillator(), gn = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur);
+  gn.gain.setValueAtTime(0.0001, t0); gn.gain.exponentialRampToValueAtTime(vol, t0 + 0.01); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(gn).connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+}
+function noise(dur, vol, freq) {
+  if (!noiseBuf) { noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.6, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), gn = AC.createGain(), t0 = AC.currentTime;
+  s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = freq;
+  gn.gain.setValueAtTime(vol, t0); gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  s.connect(f).connect(gn).connect(AC.destination); s.start(t0); s.stop(t0 + dur + 0.02);
+}
+function sfx(k) {
+  if (!soundOn || !AC || AC.state !== 'running') return;
+  const now = performance.now(); if (now - (lastS[k] || 0) < 80) return; lastS[k] = now;
+  try {
+    switch (k) {
+      case 'arrow': noise(0.07, 0.07, 2600); break;
+      case 'bolt': tone(190, 0.12, 'triangle', 0.1, 90); break;
+      case 'throw': tone(130, 0.22, 'sine', 0.1, 60); break;
+      case 'boom': noise(0.4, 0.22, 380); break;
+      case 'hiss': noise(0.45, 0.05, 1300); break;
+      case 'twang': tone(120, 0.28, 'triangle', 0.12, 55); noise(0.08, 0.05, 1500); break;
+      case 'stake': noise(0.1, 0.07, 900); break;
+      case 'snap': tone(820, 0.06, 'square', 0.04, 260); noise(0.12, 0.12, 2200); break;
+      case 'coin': tone(1250, 0.07, 'square', 0.025, 1700); break;
+      case 'hurt': tone(150, 0.45, 'sawtooth', 0.1, 55); break;
+      case 'build': noise(0.15, 0.14, 700); tone(260, 0.1, 'square', 0.03, 180); break;
+      case 'horn': tone(196, 0.55, 'sawtooth', 0.06); tone(294, 0.8, 'sawtooth', 0.06, null, 0.28); break;
+      case 'win': [392, 494, 587, 784].forEach((f, i) => tone(f, 0.5, 'triangle', 0.08, null, i * 0.16)); break;
+      case 'lose': [330, 262, 196].forEach((f, i) => tone(f, 0.7, 'sawtooth', 0.06, null, i * 0.3)); break;
+    }
+  } catch (e) { /* audio is optional */ }
+}
+
+// ---------- game logic ----------
+const stats = tw => TOWERS[tw.type].levels[tw.level - 1];
+const towerAt = (c, r) => S.towers.find(t => t.c === c && t.r === r);
+const inBounds = (c, r) => c >= 0 && c < COLS && r >= 0 && r < ROWS;
+const canBuild = (c, r) => inBounds(c, r) && S.L.grid[r][c] === 0 && !towerAt(c, r);
+// Towers go on free ground; traps go on the road itself.
+const canPlace = (type, c, r) => TOWERS[type].road ? inBounds(c, r) && S.L.grid[r][c] === 1 && !towerAt(c, r) : canBuild(c, r);
+const boostable = tw => !TOWERS[tw.type].road && !TOWERS[tw.type].support;
+const cdOf = tw => stats(tw).cd / (1 + (tw.buff || 0));
+const repairCost = tw => tw.type === 'stakes' ? Math.ceil((1 - Math.max(0, tw.hp) / stats(tw).hp) * tw.spent * 0.4) : 0;
+const roadHoriz = (c, r) => { const g = S.L.grid, side = cc => cc < 0 || cc >= COLS || g[r][cc] === 1 || g[r][cc] === 2; return side(c - 1) || side(c + 1); };
+function banner(text, dur = 2.6) { S.banner = { text, life: dur, max: dur }; }
+function floatText(x, y, text, color = '#f3d27a', size = 13) { S.texts.push({ x, y, text, color, size, life: 1.1, max: 1.1 }); }
+function burst(x, y, n, colors, spd = 60, size = 2) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * TAU, v = spd * (0.4 + Math.random() * 0.8);
+    S.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, life: 0.5 + Math.random() * 0.4, max: 0.9, size: size * (0.6 + Math.random() * 0.8), color: colors[i % colors.length] });
+  }
+}
+
+function build(type, c, r) {
+  const cost = TOWERS[type].levels[0].cost;
+  if (!canPlace(type, c, r) || S.gold < cost) return null;
+  S.gold -= cost;
+  const tw = { id: ++S.uid, type, c, r, x: (c + 0.5) * T, y: (r + 0.5) * T, level: 1, cd: 0.2, angle: -Math.PI / 2, anim: 0, mode: 'first', spent: cost, kills: 0, buff: 0 };
+  if (type === 'tar') tarLayout(tw);
+  if (TOWERS[type].road) { tw.horiz = roadHoriz(c, r); tw.cd = 0; tw.hp = TOWERS[type].levels[0].hp || 0; }
+  S.towers.push(tw); S.built++;
+  burst(tw.x, tw.y + 8, 12, ['#a89a80', '#7a6a50', '#c9b896'], 50, 2.2);
+  sfx('build'); ui.dirty = true;
+  return tw;
+}
+function upgrade(tw) {
+  const nx = TOWERS[tw.type].levels[tw.level];
+  if (!nx || S.gold < nx.cost) return;
+  if (tw.type === 'stakes') tw.hp = Math.max(0, tw.hp) + nx.hp - stats(tw).hp;
+  S.gold -= nx.cost; tw.level++; tw.spent += nx.cost;
+  burst(tw.x, tw.y, 14, ['#e3ab3f', '#fff1c2'], 70, 2);
+  floatText(tw.x, tw.y - 18, tr('lvlN', { n: ROMAN[tw.level] }), '#fff1c2', 13);
+  sfx('build'); ui.dirty = true;
+}
+function sell(tw) {
+  const refund = Math.floor(tw.spent * SELL_RATE);
+  S.gold += refund; S.towers = S.towers.filter(t => t !== tw);
+  floatText(tw.x, tw.y - 10, `+${refund}`);
+  burst(tw.x, tw.y, 10, ['#a89a80', '#7a6a50'], 60, 2.2);
+  if (S.sel && S.sel.tw === tw) S.sel = null;
+  sfx('coin'); ui.dirty = true;
+}
+function repair(tw) {
+  const cost = repairCost(tw);
+  if (!cost || S.gold < cost) return;
+  S.gold -= cost; tw.spent += cost; tw.hp = stats(tw).hp;
+  burst(tw.x, tw.y, 10, ['#8a6038', '#e2cfa6'], 50, 2);
+  floatText(tw.x, tw.y - 16, tr('repaired'), '#fff1c2', 12);
+  sfx('build'); ui.dirty = true;
+}
+function fell(c, r) {
+  if (S.gold < FELL_COST || !(S.L.grid[r][c] === 4 || S.L.grid[r][c] === 5)) return;
+  S.gold -= FELL_COST; S.L.grid[r][c] = 0; S.sel = null;
+  burst((c + 0.5) * T, (r + 0.5) * T, 14, ['#355a22', '#6e4a2b', '#8d8a82'], 70, 2.4);
+  renderBg(); sfx('build'); ui.dirty = true;
+}
+
+function callWave() {
+  if (!S.running || S.over || S.queue.length || S.wave >= WAVES.length) return;
+  if (S.wave > 0 && S.enemies.length > 0) {
+    const b = earlyBonus(); S.gold += b;
+    floatText(S.L.pts[1].x, S.L.pts[1].y - 20, tr('earlyStart', { n: b }), '#f3d27a', 14);
+  }
+  S.wave++; S.bonusGiven = false;
+  const list = [];
+  for (const gr of WAVES[S.wave - 1]) for (let i = 0; i < gr.n; i++) list.push({ t: S.time + 0.4 + gr.at + i * gr.gap, type: gr.t });
+  list.sort((a, b) => a.t - b.t);
+  S.queue = list;
+  banner(S.wave === WAVES.length ? tr('lastWave') : tr('waveIncoming', { n: S.wave }));
+  sfx('horn'); ui.dirty = true;
+}
+const earlyBonus = () => 10 + S.wave * 2;
+
+function spawn(type) {
+  const d = ENEMIES[type];
+  const mul = (d.boss ? 1 : 1 + HP_GROWTH * (S.wave - 1)) * S.L.def.hpMul * LEVELS[S.level].mul * EDITIONS[S.edition].mul;
+  const p = posAt(S.L, 0);
+  S.enemies.push({ id: ++S.uid, type, hp: d.hp * mul, maxHp: d.hp * mul, spd: d.spd * (0.94 + Math.random() * 0.12), armor: d.armor, gold: d.gold, dmg: d.dmg, size: d.size, slowRes: d.slowRes || 0, dist: 0, x: p.x, y: p.y, ang: p.ang, slowF: 0, slowNext: 0, stunT: 0, touched: new Set(), walk: Math.random() * 6, hit: 0, curSpd: 0, dead: false });
+  if (d.boss) { banner(tr('bossNear')); sfx('horn'); }
+}
+
+function damage(e, amt, pierce, tw) {
+  if (e.dead) return;
+  const eff = pierce ? amt : Math.max(amt * 0.25, amt - e.armor);
+  e.hp -= eff; e.hit = 0.1;
+  if (e.hp <= 0) {
+    e.dead = true; S.gold += e.gold; S.kills++; if (tw) tw.kills++;
+    floatText(e.x, e.y - 12, `+${e.gold}`);
+    const big = ENEMIES[e.type].size > 10;
+    burst(e.x, e.y, big ? 18 : 9, ['#6e5a42', '#9c8a6c', '#3d2f22'], big ? 80 : 55, big ? 3 : 2);
+    sfx('coin'); ui.dirty = true;
+  }
+}
+// Slow is recomputed every step: the strongest puddle an enemy stands on wins, and it ends when it steps off.
+function slowDown(e, f) {
+  const v = f * (1 - e.slowRes);
+  if (v > e.slowNext) e.slowNext = v;
+}
+const TAR_FADE = 1.2;
+function puddleLevel(tw) {
+  if (tw.lastPour == null) return 0;
+  const since = S.time - tw.lastPour, hold = cdOf(tw) + 0.4;
+  return since <= hold ? 1 : Math.max(0, 1 - (since - hold) / TAR_FADE);
+}
+// Road sample points near a tar tower: blotch texture for the puddle and where the pour stream lands.
+function tarLayout(tw) {
+  const rng = mulberry(tw.id * 7919 + 13), maxR = 2.4 * T;
+  tw.spots = []; tw.blob = []; tw.spread = 0; tw.lastPour = null;
+  let best = Infinity;
+  for (const s of S.L.segs) {
+    for (let d = 0; d <= s.len; d += 6) {
+      const f = d / s.len, x = s.x0 + (s.x1 - s.x0) * f, y = s.y0 + (s.y1 - s.y0) * f, dd = Math.hypot(x - tw.x, y - tw.y);
+      if (dd > maxR) continue;
+      if (dd < best) { best = dd; tw.pourTo = { x, y }; }
+      tw.spots.push({ x: x + (rng() - 0.5) * T * 0.34, y: y + (rng() - 0.5) * T * 0.34, r: 2 + rng() * 3.2, dark: rng() < 0.6 });
+    }
+  }
+  for (let k = 0; k < 20; k++) tw.blob.push(0.93 + rng() * 0.07);
+}
+
+function pickTarget(tw, R, minR) {
+  let best = null, bestV = -Infinity;
+  const R2 = R * R, m2 = minR * minR;
+  for (const e of S.enemies) {
+    if (e.dead) continue;
+    const dx = e.x - tw.x, dy = e.y - tw.y, d2 = dx * dx + dy * dy;
+    if (d2 > R2 || d2 < m2) continue;
+    const v = tw.mode === 'strong' ? e.hp : tw.mode === 'close' ? -d2 : e.dist;
+    if (v > bestV) { bestV = v; best = e; }
+  }
+  return best;
+}
+
+function updateTower(tw, dt) {
+  const st = stats(tw), R = st.range * T;
+  tw.cd -= dt; if (tw.anim > 0) tw.anim = Math.max(0, tw.anim - dt / 0.9);
+  if (tw.type === 'banner') return;
+  if (tw.type === 'stakes') {
+    // Every enemy is hurt once when it reaches the stakes, slowed while it climbs through, and wears them down by its weight.
+    if (tw.hp <= 0) return;
+    for (const e of S.enemies) {
+      if (e.dead || Math.abs(e.x - tw.x) > T * 0.5 || Math.abs(e.y - tw.y) > T * 0.5) continue;
+      if (!e.touched.has(tw.id)) {
+        e.touched.add(tw.id); damage(e, st.dmg, false, tw); tw.hp -= ENEMIES[e.type].weight; tw.anim = 1;
+        burst(e.x, e.y, 4, ['#8a6038', '#e2cfa6'], 45, 1.6); sfx('stake');
+        if (tw.hp <= 0) {
+          tw.hp = 0; floatText(tw.x, tw.y - 16, tr('stakesBroken'), '#ff8a6e', 12);
+          burst(tw.x, tw.y, 14, ['#6b4a2b', '#8a6038', '#4c4238'], 70, 2.4); ui.dirty = true; return;
+        }
+      }
+      slowDown(e, st.slow);
+    }
+    return;
+  }
+  if (tw.type === 'beartrap') {
+    if (tw.held && (tw.held.dead || tw.held.stunT <= 0)) tw.held = null;
+    if (tw.cd > 0) return;
+    for (const e of S.enemies) {
+      if (e.dead || e.stunT > 0 || ENEMIES[e.type].noTrap || Math.abs(e.x - tw.x) > T * 0.4 || Math.abs(e.y - tw.y) > T * 0.4) continue;
+      e.stunT = st.hold; tw.held = e; tw.cd = st.hold + st.cd; tw.anim = 1;
+      damage(e, st.dmg, true, tw); burst(e.x, e.y, 6, ['#c9c4b8', '#8a2a20'], 50, 1.8); sfx('snap');
+      break;
+    }
+    return;
+  }
+  if (tw.type === 'tar') {
+    // The puddle slows whoever stands on it, only inside the range; it dries up when the tower stops pouring.
+    const wet = puddleLevel(tw);
+    tw.spread = wet > 0 ? Math.min(1, tw.spread + dt * 2.5) : 0;
+    if (wet > 0) {
+      const reach = R * tw.spread, r2 = reach * reach;
+      for (const e of S.enemies) if (!e.dead && (e.x - tw.x) ** 2 + (e.y - tw.y) ** 2 <= r2) slowDown(e, st.slow * wet);
+    }
+    if (tw.cd > 0) return;
+    let hit = false;
+    for (const e of S.enemies) {
+      if (e.dead) continue;
+      if ((e.x - tw.x) ** 2 + (e.y - tw.y) ** 2 <= R * R) { hit = true; damage(e, st.dmg, true, tw); }
+    }
+    if (hit) { tw.cd = cdOf(tw); tw.anim = 1; tw.lastPour = S.time; sfx('hiss'); }
+    return;
+  }
+  const target = pickTarget(tw, R, (st.min || 0) * T);
+  if (!target) return;
+  const a = Math.atan2(target.y - tw.y, target.x - tw.x);
+  tw.angle = lerpAngle(tw.angle, a, Math.min(1, dt * 10));
+  if (tw.cd > 0) return;
+  tw.cd = cdOf(tw); tw.anim = 1;
+  if (tw.type === 'ballista') {
+    const d = Math.hypot(target.x - tw.x, target.y - tw.y), p = posAt(S.L, target.dist + target.curSpd * d / 640);
+    const ang = Math.atan2(p.y - tw.y, p.x - tw.x); tw.angle = ang;
+    S.proj.push({ kind: 'spear', x: tw.x + Math.cos(ang) * 14, y: tw.y + Math.sin(ang) * 14, ang, left: R + T * 0.6, spd: 640, dmg: st.dmg, hit: new Set(), tw });
+    sfx('twang');
+  } else if (tw.type === 'catapult') {
+    const d = Math.hypot(target.x - tw.x, target.y - tw.y), dur = 0.55 + d / 420;
+    const p = posAt(S.L, target.dist + target.curSpd * dur);
+    S.proj.push({ kind: 'stone', sx: tw.x, sy: tw.y, ex: p.x, ey: p.y, t: 0, dur, dmg: st.dmg, splash: st.splash * T, tw, h: 26 + d * 0.12 });
+    sfx('throw');
+  } else {
+    const archer = tw.type === 'archer';
+    S.proj.push({ kind: archer ? 'arrow' : 'bolt', x: tw.x, y: tw.y, target, tx: target.x, ty: target.y, spd: archer ? 470 : 580, dmg: st.dmg, pierce: !archer, tw, ang: a });
+    sfx(archer ? 'arrow' : 'bolt');
+  }
+}
+
+function update(dt) {
+  S.time += dt;
+  while (S.queue.length && S.queue[0].t <= S.time) spawn(S.queue.shift().type);
+
+  for (const e of S.enemies) {
+    if (e.dead) continue;
+    if (e.hit > 0) e.hit -= dt;
+    if (e.stunT > 0) { e.stunT -= dt; e.curSpd = 0; } else e.curSpd = e.spd * T * (1 - e.slowF);
+    e.dist += e.curSpd * dt; e.walk += dt * e.curSpd * 0.22;
+    if (e.dist >= S.L.len) {
+      e.dead = true; S.lives = Math.max(0, S.lives - e.dmg);
+      S.shake = 0.35; floatText(e.x - 10, e.y - 16, tr('wallHit', { n: e.dmg }), '#ff8a6e', 14);
+      burst(e.x, e.y, 10, ['#9b968a', '#6e6a60'], 70, 2.5);
+      sfx('hurt'); ui.dirty = true;
+      continue;
+    }
+    const p = posAt(S.L, e.dist);
+    e.x = p.x; e.y = p.y; e.ang = lerpAngle(e.ang, p.ang, Math.min(1, dt * 8));
+  }
+
+  // Banners: each tower takes the strongest boost it stands in (they do not add up).
+  for (const tw of S.towers) tw.buff = 0;
+  for (const b of S.towers) {
+    if (b.type !== 'banner') continue;
+    const st = stats(b), R2 = (st.range * T + 1) ** 2;
+    for (const tw of S.towers) if (tw !== b && boostable(tw) && (tw.x - b.x) ** 2 + (tw.y - b.y) ** 2 <= R2 && st.boost > tw.buff) tw.buff = st.boost;
+  }
+  for (const tw of S.towers) updateTower(tw, dt);
+  for (const e of S.enemies) { e.slowF = e.slowNext; e.slowNext = 0; }
+
+  for (const p of S.proj) {
+    if (p.kind === 'spear') {
+      // The spear flies straight on and skewers everyone it passes, each enemy once.
+      const step = p.spd * dt, n = Math.max(1, Math.ceil(step / 8)), c = Math.cos(p.ang), s = Math.sin(p.ang);
+      for (let i = 0; i < n; i++) {
+        p.x += c * step / n; p.y += s * step / n;
+        for (const e of S.enemies) {
+          if (e.dead || p.hit.has(e.id)) continue;
+          const rr = e.size * ENEMY_SCALE * 0.8 + 4;
+          if ((e.x - p.x) ** 2 + (e.y - p.y) ** 2 <= rr * rr) { p.hit.add(e.id); damage(e, p.dmg, false, p.tw); burst(e.x, e.y, 4, ['#e8dcc0', '#8a2a20'], 50, 1.6); }
+        }
+      }
+      p.left -= step;
+      if (p.left <= 0 || p.x < -30 || p.x > W + 30 || p.y < -30 || p.y > H + 30) p.done = true;
+      continue;
+    }
+    if (p.kind === 'stone') {
+      p.t += dt;
+      if (p.t >= p.dur) {
+        p.done = true;
+        for (const e of S.enemies) {
+          if (e.dead) continue;
+          const d = Math.hypot(e.x - p.ex, e.y - p.ey);
+          if (d <= p.splash) damage(e, p.dmg * (1 - 0.35 * d / p.splash), false, p.tw);
+        }
+        burst(p.ex, p.ey, 14, ['#8f7a5a', '#b3a283', '#5a4a36'], 75, 2.5);
+        S.fx.push({ x: p.ex, y: p.ey, r: p.splash, life: 0.35, max: 0.35, dust: true });
+        sfx('boom');
+      }
+      continue;
+    }
+    if (p.target && !p.target.dead) { p.tx = p.target.x; p.ty = p.target.y; }
+    const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), step = p.spd * dt;
+    p.ang = Math.atan2(dy, dx);
+    if (d <= step + 3) {
+      p.done = true;
+      if (p.target && !p.target.dead) { damage(p.target, p.dmg, p.pierce, p.tw); burst(p.tx, p.ty, 3, ['#e8dcc0', '#8a7a62'], 40, 1.4); }
+    } else { p.x += dx / d * step; p.y += dy / d * step; }
+  }
+  S.proj = S.proj.filter(p => !p.done);
+  S.enemies = S.enemies.filter(e => !e.dead);
+
+  for (const q of S.parts) { q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 120 * dt; q.vx *= 0.96; }
+  S.parts = S.parts.filter(q => q.life > 0);
+  for (const t of S.texts) { t.life -= dt; t.y -= 22 * dt; }
+  S.texts = S.texts.filter(t => t.life > 0);
+  for (const f of S.fx) f.life -= dt;
+  S.fx = S.fx.filter(f => f.life > 0);
+  if (S.shake > 0) S.shake -= dt;
+
+  if (S.lives <= 0) { endGame(false); return; }
+  if (!S.bonusGiven && !S.queue.length && !S.enemies.length && S.wave > 0) {
+    S.bonusGiven = true;
+    if (S.wave >= WAVES.length) { endGame(true); return; }
+    const b = 20 + S.wave * 3; S.gold += b;
+    banner(tr('waveRepelled', { n: b }));
+    ui.dirty = true;
+  }
+}
+
+// ---------- drawing ----------
+function draw(rt) {
+  const k = S.k;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  if (S.shake > 0 && !reduceMotion) { const m = S.shake / 0.35 * 4; ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m); }
+  ctx.drawImage(bg, 0, 0, W, H);
+  const t = S.time;
+  drawTarPools();
+  for (const tw of S.towers) {
+    if (!TOWERS[tw.type].road) continue;
+    ctx.save(); ctx.translate(tw.x, tw.y); drawTrapShape(ctx, tw.type, tw.level, tw.horiz, tw); ctx.restore();
+    if (tw.type === 'stakes' && tw.hp > 0 && tw.hp < stats(tw).hp) {
+      const f = tw.hp / stats(tw).hp, bw = 22, y = tw.y + (tw.horiz ? 15 : 0), x = tw.x + (tw.horiz ? 0 : 15);
+      ctx.fillStyle = 'rgba(20,12,6,.8)'; ctx.fillRect(x - bw / 2 - 1, y - 1, bw + 2, 4);
+      ctx.fillStyle = f > 0.5 ? '#c9a24a' : '#d23b2e'; ctx.fillRect(x - bw / 2, y, bw * f, 2);
+    }
+  }
+
+  // entrance chevrons while waiting for a wave
+  if (S.running && !S.queue.length && S.wave < WAVES.length) {
+    const a = S.L.pts[0], b = S.L.pts[1], ang = Math.atan2(b.y - a.y, b.x - a.x);
+    for (let i = 0; i < 3; i++) {
+      const ph = ((rt * 0.8 + i / 3) % 1);
+      const x = a.x + Math.cos(ang) * (26 + ph * 50), y = a.y + Math.sin(ang) * (26 + ph * 50);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+      ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.8;
+      ctx.strokeStyle = '#a5312a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-5, -7); ctx.lineTo(3, 0); ctx.lineTo(-5, 7); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+  }
+
+  // tar puddles and dust rings
+  for (const f of S.fx) {
+    const p = 1 - f.life / f.max;
+    if (f.dust) {
+      ctx.strokeStyle = `rgba(90,70,45,${0.5 * (1 - p)})`; ctx.lineWidth = 3; circ(ctx, f.x, f.y, f.r * (0.4 + p * 0.6)); ctx.stroke();
+    } else {
+      ctx.fillStyle = `rgba(35,20,6,${0.22 * (1 - p)})`; circ(ctx, f.x, f.y, f.r * (0.3 + p * 0.7)); ctx.fill();
+      ctx.strokeStyle = `rgba(255,150,50,${0.45 * (1 - p)})`; ctx.lineWidth = 2; ctx.stroke();
+    }
+  }
+
+  // selected range
+  if (S.sel && S.sel.kind === 'tower') {
+    const tw = S.sel.tw, st = stats(tw), d = TOWERS[tw.type];
+    if (st.range) {
+      ctx.fillStyle = d.support ? 'rgba(227,171,63,.12)' : 'rgba(255,240,200,.09)'; ctx.strokeStyle = d.support ? 'rgba(243,210,122,.8)' : 'rgba(255,240,200,.6)'; ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 5]); circ(ctx, tw.x, tw.y, st.range * T); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (st.min) { ctx.strokeStyle = 'rgba(165,49,42,.6)'; circ(ctx, tw.x, tw.y, st.min * T); ctx.stroke(); }
+    if (d.support) markBoosted(tw.x, tw.y, st.range, tw);
+    ctx.strokeStyle = '#e3ab3f'; ctx.lineWidth = 2; ctx.strokeRect(tw.c * T + 1, tw.r * T + 1, T - 2, T - 2);
+  }
+  if (S.sel && S.sel.kind === 'tree') { ctx.strokeStyle = '#e3ab3f'; ctx.lineWidth = 2; ctx.strokeRect(S.sel.c * T + 1, S.sel.r * T + 1, T - 2, T - 2); }
+
+  // hover / build ghost
+  const hv = S.hover;
+  if (S.running && hv && inBounds(hv.c, hv.r)) {
+    if (S.build) {
+      const d = TOWERS[S.build], l = d.levels[0];
+      const ok = canPlace(S.build, hv.c, hv.r), rich = S.gold >= l.cost;
+      const cx = (hv.c + 0.5) * T, cy = (hv.r + 0.5) * T;
+      ctx.fillStyle = ok && rich ? 'rgba(255,240,200,.1)' : 'rgba(200,40,30,.12)';
+      ctx.strokeStyle = ok && rich ? 'rgba(255,240,200,.7)' : 'rgba(230,80,60,.75)';
+      ctx.lineWidth = 1.5;
+      if (l.range) { circ(ctx, cx, cy, l.range * T); ctx.fill(); ctx.stroke(); }
+      else ctx.fillRect(hv.c * T + 1, hv.r * T + 1, T - 2, T - 2);
+      ctx.strokeRect(hv.c * T + 1, hv.r * T + 1, T - 2, T - 2);
+      if (ok && d.support) markBoosted(cx, cy, l.range, null);
+      if (ok) {
+        ctx.save(); ctx.globalAlpha = 0.65; ctx.translate(cx, cy);
+        if (d.road) drawTrapShape(ctx, S.build, 1, roadHoriz(hv.c, hv.r), null); else drawTowerShape(ctx, S.build, 1, -0.6, 0, t, true);
+        ctx.restore();
+      }
+    } else if (towerAt(hv.c, hv.r) || canBuild(hv.c, hv.r)) {
+      ctx.strokeStyle = 'rgba(255,240,200,.35)'; ctx.lineWidth = 1; ctx.strokeRect(hv.c * T + 0.5, hv.r * T + 0.5, T - 1, T - 1);
+    }
+  }
+
+  // enemies
+  const es = S.enemies.slice().sort((a, b) => a.y - b.y);
+  for (const e of es) {
+    ctx.save(); ctx.translate(e.x, e.y);
+    ctx.save(); ctx.scale(ENEMY_SCALE, ENEMY_SCALE);
+    if (e.slowF > 0) { ctx.fillStyle = 'rgba(28,26,24,.55)'; ell(ctx, 0, 3, e.size * 1.2, e.size * 0.7); ctx.fill(); }
+    drawEnemyShape(ctx, e.type, e.ang, e.walk);
+    if (e.hit > 0) { ctx.fillStyle = 'rgba(255,245,225,.35)'; circ(ctx, 0, 0, e.size); ctx.fill(); }
+    ctx.restore();
+    if (e.hp < e.maxHp) {
+      const bw = (e.type === 'boss' ? 38 : e.type === 'ram' ? 28 : 18) * ENEMY_SCALE, f = Math.max(0, e.hp / e.maxHp), y = -e.size * ENEMY_SCALE - 9;
+      ctx.fillStyle = 'rgba(20,12,6,.8)'; ctx.fillRect(-bw / 2 - 1, y - 1, bw + 2, 5);
+      ctx.fillStyle = f > 0.5 ? '#86b33e' : f > 0.25 ? '#e3ab3f' : '#d23b2e'; ctx.fillRect(-bw / 2, y, bw * f, 3);
+    }
+    ctx.restore();
+  }
+
+  // towers
+  const ts = S.towers.slice().sort((a, b) => a.y - b.y);
+  for (const tw of ts) {
+    if (TOWERS[tw.type].road) continue;
+    const st = stats(tw);
+    ctx.save(); ctx.translate(tw.x, tw.y);
+    drawTowerShape(ctx, tw.type, tw.level, tw.angle, tw.anim, t + tw.id, tw.cd < st.cd * 0.55);
+    if (tw.buff > 0) {
+      // small pennant: this tower stands under a war banner
+      ctx.strokeStyle = '#2e1f12'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(12, -8); ctx.lineTo(12, -19); ctx.stroke();
+      ctx.fillStyle = '#e3ab3f'; ctx.beginPath(); ctx.moveTo(12.5, -19); ctx.lineTo(19, -16.5 + Math.sin(t * 6 + tw.id) * 0.8); ctx.lineTo(12.5, -14); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // projectiles
+  for (const p of S.proj) {
+    if (p.kind === 'spear') {
+      const c = Math.cos(p.ang), s = Math.sin(p.ang);
+      ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p.x - c * 24 + 2, p.y - s * 24 + 3); ctx.lineTo(p.x + 2, p.y + 3); ctx.stroke();
+      ctx.strokeStyle = '#5a3b1f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p.x - c * 24, p.y - s * 24); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.fillStyle = '#c9ced3'; ctx.beginPath(); ctx.moveTo(p.x + c * 7, p.y + s * 7); ctx.lineTo(p.x - s * 3.4, p.y + c * 3.4); ctx.lineTo(p.x + s * 3.4, p.y - c * 3.4); ctx.closePath(); ctx.fill();
+      continue;
+    }
+    if (p.kind === 'stone') {
+      const f = Math.min(1, p.t / p.dur), gx = p.sx + (p.ex - p.sx) * f, gy = p.sy + (p.ey - p.sy) * f, h = Math.sin(f * Math.PI) * p.h;
+      ctx.fillStyle = 'rgba(0,0,0,.28)'; ell(ctx, gx, gy, 4, 2.4); ctx.fill();
+      ctx.fillStyle = '#9b968c'; circ(ctx, gx, gy - h, 3.8 + h * 0.03); ctx.fill(); ctx.strokeStyle = '#4b4741'; ctx.lineWidth = 1; ctx.stroke();
+    } else {
+      const c = Math.cos(p.ang), s = Math.sin(p.ang), bolt = p.kind === 'bolt', L = bolt ? 13 : 10;
+      ctx.strokeStyle = bolt ? '#2a2a2a' : '#5a3b1f'; ctx.lineWidth = bolt ? 2.4 : 1.5;
+      ctx.beginPath(); ctx.moveTo(p.x - c * L, p.y - s * L); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.strokeStyle = bolt ? '#c9ced3' : '#e8e0cc'; ctx.lineWidth = bolt ? 2.4 : 1.5;
+      ctx.beginPath(); ctx.moveTo(p.x - c * 2.5, p.y - s * 2.5); ctx.lineTo(p.x + c * 1.5, p.y + s * 1.5); ctx.stroke();
+      if (!bolt) { ctx.strokeStyle = '#d8cdb5'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x - c * L, p.y - s * L); ctx.lineTo(p.x - c * (L - 3), p.y - s * (L - 3)); ctx.stroke(); }
+    }
+  }
+
+  for (const q of S.parts) { ctx.globalAlpha = Math.max(0, q.life / q.max); ctx.fillStyle = q.color; circ(ctx, q.x, q.y, q.size); ctx.fill(); }
+  ctx.globalAlpha = 1;
+
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const tx of S.texts) {
+    ctx.globalAlpha = Math.min(1, tx.life / tx.max * 1.6);
+    ctx.font = `800 ${tx.size}px "Alegreya Sans", "Segoe UI", sans-serif`;
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(25,16,8,.85)'; ctx.strokeText(tx.text, tx.x, tx.y);
+    ctx.fillStyle = tx.color; ctx.fillText(tx.text, tx.x, tx.y);
+  }
+  ctx.globalAlpha = 1;
+
+  if (S.banner) drawBanner(S.banner);
+  if (S.paused && S.running) {
+    ctx.fillStyle = 'rgba(20,13,8,.45)'; ctx.fillRect(0, 0, W, H);
+    drawRibbon(tr('paused'), H / 2, 30, 1);
+    ctx.font = '600 15px "Alegreya Sans", sans-serif'; ctx.fillStyle = '#ecdfbf';
+    ctx.fillText(tr('pausedHint'), W / 2, H / 2 + 42);
+  }
+}
+// Gold frames around the towers a banner at (x, y) would boost.
+function markBoosted(x, y, range, self) {
+  const R2 = (range * T + 1) ** 2;
+  ctx.strokeStyle = 'rgba(243,210,122,.9)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+  for (const tw of S.towers) if (tw !== self && boostable(tw) && (tw.x - x) ** 2 + (tw.y - y) ** 2 <= R2) ctx.strokeRect(tw.c * T + 3, tw.r * T + 3, T - 6, T - 6);
+  ctx.setLineDash([]);
+}
+function strokeRoad(w, col) {
+  const pts = S.L.pts;
+  ctx.lineWidth = w; ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y); ctx.stroke();
+}
+// Gray tar puddle: only on the road, only inside the tower's range, fading out once the tower stops pouring.
+function drawTarPools() {
+  for (const tw of S.towers) {
+    if (tw.type !== 'tar' || !tw.blob) continue;
+    const wet = puddleLevel(tw);
+    if (wet <= 0 || tw.spread <= 0) continue;
+    const reach = stats(tw).range * T * tw.spread, n = tw.blob.length;
+    ctx.save();
+    ctx.beginPath();
+    for (let k = 0; k < n; k++) {
+      const a = k / n * TAU, rr = reach * tw.blob[k], x = tw.x + Math.cos(a) * rr, y = tw.y + Math.sin(a) * rr;
+      k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.closePath(); ctx.clip();
+    ctx.globalAlpha = wet;
+    strokeRoad(T * 0.7, 'rgba(66,64,61,.85)');
+    for (const s of tw.spots) {
+      ctx.fillStyle = s.dark ? 'rgba(32,31,30,.6)' : 'rgba(110,107,102,.45)';
+      circ(ctx, s.x, s.y, s.r); ctx.fill();
+    }
+    if (tw.anim > 0) strokeRoad(T * 0.16, `rgba(225,220,210,${0.3 * tw.anim})`);
+    ctx.restore();
+    // pour stream from the cauldron to the road
+    if (tw.anim > 0.45 && tw.pourTo) {
+      const a = Math.min(1, (tw.anim - 0.45) / 0.4), ang = Math.atan2(tw.pourTo.y - tw.y, tw.pourTo.x - tw.x);
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.strokeStyle = 'rgba(45,43,41,.9)'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(tw.x + Math.cos(ang) * 10, tw.y + Math.sin(ang) * 10); ctx.lineTo(tw.pourTo.x, tw.pourTo.y); ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+function drawRibbon(text, y, size, alpha) {
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.font = `800 ${size}px "Alegreya SC", Georgia, serif`;
+  const w = ctx.measureText(text).width + 70, h = size * 1.5, x = W / 2 - w / 2;
+  ctx.fillStyle = '#7d241e';
+  ctx.beginPath(); ctx.moveTo(x - 22, y - h / 2 + 6); ctx.lineTo(x + 8, y - h / 2 + 6); ctx.lineTo(x + 8, y + h / 2 + 6); ctx.lineTo(x - 22, y + h / 2 + 6); ctx.lineTo(x - 10, y + 6); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x + w + 22, y - h / 2 + 6); ctx.lineTo(x + w - 8, y - h / 2 + 6); ctx.lineTo(x + w - 8, y + h / 2 + 6); ctx.lineTo(x + w + 22, y + h / 2 + 6); ctx.lineTo(x + w + 10, y + 6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ecdfbf'; ctx.fillRect(x, y - h / 2, w, h);
+  ctx.strokeStyle = '#8a7150'; ctx.lineWidth = 1.5; ctx.strokeRect(x + 4, y - h / 2 + 4, w - 8, h - 8);
+  ctx.fillStyle = '#2a1f16'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, W / 2, y + 1);
+  ctx.restore();
+}
+function drawBanner(b) {
+  const a = Math.min(1, b.life / 0.4, (b.max - b.life) / 0.2);
+  drawRibbon(b.text, 44, 22, Math.max(0, a));
+}
+
+// ---------- UI ----------
+const shop = $('shop'), info = $('info'), scout = $('scout');
+function paintIcon(canvas, size, fn) {
+  const d = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = size * d; canvas.height = size * d;
+  const g = canvas.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.translate(size / 2, size / 2); fn(g);
+}
+for (const type of TYPES_EXT) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'tbtn'; b.dataset.type = type;
+  b.innerHTML = `<canvas width="40" height="40" aria-hidden="true"></canvas><span><span class="nm"></span><span class="cost"></span></span><span class="k" aria-hidden="true">${TOWERS[type].key}</span>`;
+  b.addEventListener('click', () => { ensureAudio(); selectBuild(type); });
+  shop.appendChild(b);
+  paintIcon(b.querySelector('canvas'), 40, g => { g.scale(0.92, 0.92); g.translate(0, 2); drawTowerShape(g, type, 1, -0.6, 0, 0.4, true); });
+}
+function labelShop() {
+  for (const b of shop.children) {
+    const d = TOWERS[b.dataset.type];
+    b.querySelector('.nm').textContent = d.name;
+    b.querySelector('.cost').textContent = tr('goldN', { n: d.levels[0].cost });
+  }
+}
+
+function selectBuild(type) {
+  if (!S.running || !EDITIONS[S.edition].types.includes(type)) return;
+  S.build = S.build === type ? null : type; S.sel = null; S.armed = null; ui.dirty = true;
+}
+function cancelAll() { S.build = null; S.sel = null; S.armed = null; ui.dirty = true; }
+
+function statRows(type, l, nx) {
+  const d = TOWERS[type], up = (a, b, f = fmt) => nx && f(b) !== f(a) ? ` <i>→ ${f(b)}</i>` : '', pct = v => Math.round(v * 100) + '%';
+  const tiles = v => `${fmt(v)} ${tr('u_tiles')}`, secs = v => `${fmt(v)} ${tr('u_sec')}`;
+  const rows = [];
+  if (l.dmg) rows.push(['s_dmg', `${l.dmg}${up(l.dmg, nx && nx.dmg)}${d.pierce ? ' · ' + tr('s_pierce') : ''}${d.line ? ' · ' + tr('s_line') : ''}`]);
+  if (d.support) {
+    rows.push(['s_aura', `${tiles(l.range)}${up(l.range, nx && nx.range)}`]);
+    rows.push(['s_boost', `+${pct(l.boost)}${up(l.boost, nx && nx.boost, v => '+' + pct(v))}`]);
+  } else if (l.range) rows.push(['s_range', `${tiles(l.range)}${up(l.range, nx && nx.range)}`]);
+  if (l.cd && !d.road) rows.push(['s_rate', `${fmt(1 / l.cd)} ${tr('u_rate')}${up(1 / l.cd, nx && 1 / nx.cd)}`]);
+  if (l.splash) rows.push(['s_splash', `${tiles(l.splash)}${up(l.splash, nx && nx.splash)}`]);
+  if (l.min) rows.push(['s_min', tiles(l.min)]);
+  if (l.slow) rows.push(['s_slow', `${pct(l.slow)}${up(l.slow, nx && nx.slow, pct)}`]);
+  if (l.hold) rows.push(['s_hold', `${secs(l.hold)}${up(l.hold, nx && nx.hold)}`]);
+  if (l.hold) rows.push(['s_rearm', `${secs(l.cd)}${up(l.cd, nx && nx.cd)}`]);
+  if (l.hp) rows.push(['s_hp', `${l.hp}${up(l.hp, nx && nx.hp)}`]);
+  return `<dl class="st">${rows.map(([a, b]) => `<dt>${tr(a)}</dt><dd>${b}</dd>`).join('')}</dl>`;
+}
+const MODES = ['first', 'strong', 'close'];
+function infoHtml() {
+  if (S.build) {
+    const d = TOWERS[S.build], where = tr(d.road ? 'whereRoad' : 'whereFree');
+    return `<div class="ihead"><h3>${d.name}</h3><span class="lvl">${tr('goldN', { n: d.levels[0].cost })}</span></div><p>${d.desc}</p>${statRows(S.build, d.levels[0])}<p class="hint">${tr(coarse ? 'hintTap' : 'hintClick', { where })}</p>`;
+  }
+  if (S.sel && S.sel.kind === 'tower') {
+    const tw = S.sel.tw, d = TOWERS[tw.type], l = d.levels[tw.level - 1], nx = d.levels[tw.level];
+    const refund = Math.floor(tw.spent * SELL_RATE);
+    const modes = d.targeting ? `<div class="modes"><span>${tr('target')}</span>${MODES.map(m => `<button type="button" class="btn" data-act="mode" data-mode="${m}" aria-pressed="${tw.mode === m}">${tr('m_' + m)}</button>`).join('')}</div>` : '';
+    const upBtn = nx ? `<button type="button" class="btn" data-act="upgrade" ${S.gold < nx.cost ? 'disabled' : ''}>${tr('upgradeBtn', { n: nx.cost })}</button>` : `<span class="maxed">${tr('maxed')}</span>`;
+    let extra = '';
+    if (tw.buff > 0) extra += `<p class="hint">${tr('buffHint', { n: Math.round(tw.buff * 100) })}</p>`;
+    if (d.support) {
+      const R2 = (l.range * T + 1) ** 2, n = S.towers.filter(o => o !== tw && boostable(o) && (o.x - tw.x) ** 2 + (o.y - tw.y) ** 2 <= R2).length;
+      extra += `<p class="hint">${n ? tr(n === 1 ? 'inspires1' : 'inspires', { n }) : tr('inspiresNone')}</p>`;
+    }
+    if (tw.type === 'stakes') {
+      const rc = repairCost(tw);
+      extra += `<p class="hint">${tr('state')} ${tw.hp <= 0 ? `<b>${tr('broken')}</b>` : `${Math.ceil(tw.hp)}/${l.hp}`}</p>`;
+      if (rc) extra += `<div class="iacts"><button type="button" class="btn" data-act="repair" ${S.gold < rc ? 'disabled' : ''}>${tr('repairBtn', { n: rc })}</button></div>`;
+    }
+    const kills = d.support ? '' : `<p class="kills">${tr('kills')} <b data-kills></b></p>`;
+    return `<div class="ihead"><h3>${d.name}</h3><span class="lvl">${tr('lvlN', { n: ROMAN[tw.level] })}</span></div>${statRows(tw.type, l, nx)}${modes}${extra}<div class="iacts">${upBtn}<button type="button" class="btn" data-act="sell">${tr('sellBtn', { n: refund })}</button></div>${kills}`;
+  }
+  if (S.sel && S.sel.kind === 'tree') {
+    const rock = S.L.grid[S.sel.r][S.sel.c] === 5, p = { n: FELL_COST };
+    return `<h3>${tr(rock ? 'rock' : 'tree')}</h3><p>${tr(rock ? 'rockText' : 'treeText', p)}</p><div class="iacts"><button type="button" class="btn" data-act="fell" ${S.gold < FELL_COST ? 'disabled' : ''}>${tr(rock ? 'rockBtn' : 'treeBtn', p)}</button></div>`;
+  }
+  if (!S.running) return `<h3>${tr('council')}</h3><p>${tr('councilIdle')}</p>`;
+  const ext = S.edition === 1 ? `<p class="hint">${tr('councilExt')}</p>` : '';
+  return `<h3>${tr('council')}</h3><p>${tr('councilText')}</p><p class="hint">${tr('councilHint')}</p>${ext}`;
+}
+function scoutHtml() {
+  const idx = S.queue.length ? S.wave - 1 : S.wave;
+  if (idx >= WAVES.length) return { title: tr('scout'), html: `<p class="hint">${tr('noMoreWaves')}</p>`, key: lang + 'end' };
+  const counts = {};
+  for (const gr of WAVES[idx]) counts[gr.t] = (counts[gr.t] || 0) + gr.n;
+  const html = Object.entries(counts).map(([t, n]) => `<div class="erow" title="${ENEMIES[t].name}: ${ENEMIES[t].trait}"><canvas data-icon="${t}" aria-hidden="true"></canvas><span class="en"><b>${ENEMIES[t].name}</b><span>${ENEMIES[t].trait}</span></span><span class="n">×${n}</span></div>`).join('');
+  return { title: tr(S.queue.length ? 'nowArriving' : 'scoutWave', { n: idx + 1 }), html, key: lang + (S.queue.length ? 'a' : 'n') + idx };
+}
+
+function renderPanel() {
+  ui.dirty = false;
+  $('sLives').textContent = S.lives; $('sGold').textContent = S.gold; $('sWave').textContent = `${S.wave}/${WAVES.length}`;
+  $('statLives').classList.toggle('warn', S.lives <= 5);
+  const avail = EDITIONS[S.edition].types;
+  $('kMax').textContent = avail.length;
+  for (const b of shop.children) {
+    const type = b.dataset.type, cost = TOWERS[type].levels[0].cost;
+    b.hidden = !avail.includes(type);
+    b.classList.toggle('sel', S.build === type); b.classList.toggle('poor', S.gold < cost);
+    b.setAttribute('aria-pressed', String(S.build === type));
+    b.disabled = !S.running;
+  }
+  cv.classList.toggle('building', !!S.build);
+  const bw = $('bWave');
+  bw.disabled = !S.running || S.over || S.queue.length > 0 || S.wave >= WAVES.length;
+  let label;
+  if (!S.running) label = tr('startFirst');
+  else if (S.wave >= WAVES.length) label = tr('lastRunning');
+  else if (S.queue.length) label = tr('marching');
+  else if (S.wave === 0) label = tr('startFirst');
+  else label = tr('startWave', { n: S.wave + 1 });
+  const early = S.running && !S.queue.length && S.wave > 0 && S.wave < WAVES.length && S.enemies.length > 0;
+  bw.innerHTML = label + (early ? `<small>${tr('earlyBonus', { n: earlyBonus() })}</small>` : '');
+  $('bPause').textContent = tr(S.paused ? 'resume' : 'pause');
+  $('bPause').disabled = !S.running;
+  $('bSpeed').textContent = tr('speed', { n: S.speed });
+  $('bSound').textContent = tr(soundOn ? 'soundOn' : 'soundOff');
+
+  const html = infoHtml();
+  if (html !== ui.info) { info.innerHTML = html; ui.info = html; }
+  const kb = info.querySelector('[data-kills]'); if (kb && S.sel && S.sel.tw) kb.textContent = S.sel.tw.kills;
+
+  const sc = scoutHtml();
+  if (sc.key !== ui.scoutKey) {
+    ui.scoutKey = sc.key; $('scoutTitle').textContent = sc.title; scout.innerHTML = sc.html;
+    scout.querySelectorAll('canvas[data-icon]').forEach(c => {
+      const t = c.dataset.icon, s = ENEMIES[t].size;
+      paintIcon(c, 30, g => { const sc2 = Math.min(1.4, 12 / s); g.scale(sc2, sc2); drawEnemyShape(g, t, -Math.PI / 2 + 0.3, 0.8); });
+    });
+  }
+}
+
+info.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const act = b.dataset.act;
+  if (act === 'upgrade' && S.sel && S.sel.tw) upgrade(S.sel.tw);
+  else if (act === 'sell' && S.sel && S.sel.tw) sell(S.sel.tw);
+  else if (act === 'repair' && S.sel && S.sel.tw) repair(S.sel.tw);
+  else if (act === 'mode' && S.sel && S.sel.tw) { S.sel.tw.mode = b.dataset.mode; ui.dirty = true; }
+  else if (act === 'fell' && S.sel && S.sel.kind === 'tree') fell(S.sel.c, S.sel.r);
+  renderPanel();
+});
+
+function clickTile(c, r, shift) {
+  if (!S.running || !inBounds(c, r)) return;
+  if (S.build) {
+    const type = S.build, cost = TOWERS[type].levels[0].cost;
+    const existing = towerAt(c, r);
+    if (existing) { S.build = null; S.sel = { kind: 'tower', tw: existing }; ui.dirty = true; return; }
+    if (!canPlace(type, c, r)) { floatText((c + 0.5) * T, (r + 0.5) * T, tr(TOWERS[type].road ? 'cantTrap' : 'cantBuild'), '#ff8a6e', 12); return; }
+    if (S.gold < cost) { floatText((c + 0.5) * T, (r + 0.5) * T, tr('poor'), '#ff8a6e', 12); return; }
+    const tw = build(type, c, r);
+    if (!(shift && S.gold >= cost)) { S.build = null; S.sel = { kind: 'tower', tw }; }
+    ui.dirty = true; return;
+  }
+  const tw = towerAt(c, r), v = S.L.grid[r][c];
+  if (tw) S.sel = { kind: 'tower', tw };
+  else if (v === 4 || v === 5) S.sel = { kind: 'tree', c, r };
+  else S.sel = null;
+  ui.dirty = true;
+}
+function tileFrom(ev) {
+  const r = cv.getBoundingClientRect();
+  const x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H;
+  return { c: Math.floor(x / T), r: Math.floor(y / T) };
+}
+cv.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') S.hover = tileFrom(ev); });
+cv.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') S.hover = null; });
+cv.addEventListener('contextmenu', ev => ev.preventDefault());
+cv.addEventListener('pointerdown', ev => {
+  ensureAudio();
+  if (ev.button === 2) { cancelAll(); return; }
+  const t = tileFrom(ev); S.hover = t;
+  if (ev.pointerType !== 'mouse' && S.build) {
+    const key = t.c + ',' + t.r;
+    if (S.armed !== key && canPlace(S.build, t.c, t.r)) { S.armed = key; return; }
+  }
+  S.armed = null;
+  clickTile(t.c, t.r, ev.shiftKey);
+});
+
+function togglePause() { if (!S.running) return; S.paused = !S.paused; ui.dirty = true; }
+$('bWave').addEventListener('click', () => { ensureAudio(); callWave(); });
+$('bPause').addEventListener('click', togglePause);
+$('bSpeed').addEventListener('click', () => { S.speed = S.speed % 3 + 1; ui.dirty = true; });
+$('bSound').addEventListener('click', () => { soundOn = !soundOn; if (soundOn) ensureAudio(); ui.dirty = true; });
+$('bMenu').addEventListener('click', () => { if (S.running) S.paused = true; showStart(); });
+
+addEventListener('keydown', ev => {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const overlayOpen = !$('ovStart').hidden || !$('ovEnd').hidden;
+  if (overlayOpen) return;
+  const k = ev.key;
+  const avail = EDITIONS[S.edition].types;
+  if (k >= '1' && k <= String(avail.length)) { selectBuild(avail[+k - 1]); }
+  else if (k === 'Escape') cancelAll();
+  else if (k === ' ') { ev.preventDefault(); togglePause(); }
+  else if (k === 'Enter') { if (ev.target.closest && ev.target.closest('button')) return; ev.preventDefault(); ensureAudio(); callWave(); }
+  else if (k === 'u' || k === 'U') { if (S.sel && S.sel.tw) upgrade(S.sel.tw); }
+  else if (k === 'f' || k === 'F') { S.speed = S.speed % 3 + 1; ui.dirty = true; }
+  else return;
+  renderPanel();
+});
+
+// ---------- screens ----------
+let chosenMap = 0;
+let levelIdx = 1, editionIdx = 0;
+try { const v = parseInt(localStorage.getItem('varvedok.level'), 10); if (v >= 0 && v < LEVELS.length) levelIdx = v; } catch (e) { /* storage is optional */ }
+try { const v = parseInt(localStorage.getItem('varvedok.edition'), 10); if (v >= 0 && v < EDITIONS.length) editionIdx = v; } catch (e) { /* storage is optional */ }
+// Records are kept per map, level and edition; Normal in the basic edition keeps the plain map id so earlier records stay valid.
+const recKey = (id, lvl, ed) => (lvl === 1 ? id : `${id}@${LEVELS[lvl].id}`) + (ed ? `+${EDITIONS[ed].id}` : '');
+// Option buttons (edition, level) are rebuilt when the language changes.
+function optionButtons(box, items, label, pick) {
+  if (box.dataset.lang === lang) return;
+  box.innerHTML = ''; box.dataset.lang = lang;
+  items.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'lvlbtn';
+    b.innerHTML = label(it);
+    b.addEventListener('click', () => pick(i));
+    box.appendChild(b);
+  });
+}
+function renderEditions() {
+  const box = $('editions');
+  optionButtons(box, EDITIONS, ed => `<b>${ed.name}</b><span>${ed.short}</span>`, i => {
+    editionIdx = i;
+    try { localStorage.setItem('varvedok.edition', String(i)); } catch (e) { /* storage is optional */ }
+    renderEditions(); updateMapCards();
+  });
+  [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === editionIdx)));
+  $('edDesc').textContent = EDITIONS[editionIdx].desc;
+}
+const mulText = n => String(n).replace('.', tr('dec'));
+function renderLevels() {
+  const box = $('levels');
+  optionButtons(box, LEVELS, l => `<b>${l.name}</b><span>${tr('hpMul', { m: mulText(l.mul) })}</span>`, i => {
+    levelIdx = i;
+    try { localStorage.setItem('varvedok.level', String(i)); } catch (e) { /* storage is optional */ }
+    renderLevels(); updateMapCards();
+  });
+  [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === levelIdx)));
+  $('levelDesc').textContent = LEVELS[levelIdx].desc;
+}
+function loadBest() { try { return JSON.parse(localStorage.getItem('varvedok.best') || '{}') || {}; } catch (e) { return {}; } }
+function saveBest(id, rec) {
+  try { const b = loadBest(), old = b[id]; if (!old || rec.score > old.score) { b[id] = rec; localStorage.setItem('varvedok.best', JSON.stringify(b)); } } catch (e) { /* storage is optional */ }
+}
+const starsFor = lives => lives >= 18 ? 3 : lives >= 10 ? 2 : 1;
+const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+function bestLine(id) {
+  const r = loadBest()[id];
+  if (!r) return tr('neverWon');
+  return r.win ? tr('bestWin', { s: starText(r.stars) }) : tr('bestWave', { n: r.wave });
+}
+const diffOf = i => Math.min(5, Math.ceil((i + 1) / 4));
+const pathLen = m => m.path.reduce((s, p, i) => i ? s + Math.abs(p[0] - m.path[i - 1][0]) + Math.abs(p[1] - m.path[i - 1][1]) : s, 0) - 1;
+let mapCards = [];
+function buildMapCards() {
+  const box = $('maps'); box.innerHTML = ''; mapCards = [];
+  const d = Math.min(2, window.devicePixelRatio || 1), w = 180;
+  MAPS.forEach((m, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mapcard';
+    const df = diffOf(i);
+    b.innerHTML = `<canvas aria-hidden="true"></canvas><b><span>${i + 1}.</span> <span class="mn"></span></b><span class="meta"><span class="diff">${'●'.repeat(df)}${'○'.repeat(5 - df)}</span><span class="done"></span></span>`;
+    b.addEventListener('click', () => { chosenMap = i; updateMapCards(); });
+    b.addEventListener('dblclick', () => startGame(i));
+    box.appendChild(b); mapCards.push(b);
+    const c = b.querySelector('canvas');
+    c.width = w * d; c.height = Math.round(w * 0.6 * d);
+    const g = c.getContext('2d'); g.setTransform(w * d / W, 0, 0, w * d / W, 0, 0); paintMap(g, buildMap(m));
+  });
+}
+function updateMapCards() {
+  if (!mapCards.length) buildMapCards();
+  const best = loadBest();
+  mapCards.forEach((b, i) => {
+    const r = best[recKey(MAPS[i].id, levelIdx, editionIdx)];
+    b.setAttribute('aria-pressed', String(i === chosenMap));
+    b.querySelector('.mn').textContent = MAPS[i].name;
+    b.querySelector('.diff').setAttribute('aria-label', tr('diffAria', { d: diffOf(i) }));
+    b.querySelector('.done').textContent = r ? (r.win ? starText(r.stars) : `${r.wave}/${WAVES.length}`) : '';
+  });
+  const m = MAPS[chosenMap], tags = [SEASON_NAMES[m.season], tr('t_diff', { d: diffOf(chosenMap) }), tr('t_road', { n: pathLen(m) })];
+  if (m.river) tags.push(tr('t_river'));
+  if (m.ponds) tags.push(tr(m.season === 'winter' ? 't_frozen' : 't_ponds'));
+  if ((m.rocks || 0) > 0.5) tags.push(tr('t_rocky'));
+  if ((m.trees || 0) > 0.35) tags.push(tr('t_forest'));
+  $('mapInfo').innerHTML = `<span class="mh">${chosenMap + 1}. ${m.name}</span><span class="ms">${tags.join(' · ')}</span><span>${m.desc}</span><span class="mb">${bestLine(recKey(m.id, levelIdx, editionIdx))} ${tr('recCtx', { lvl: LEVELS[levelIdx].name, ed: EDITIONS[editionIdx].inl })}</span>`;
+  $('bStart').textContent = tr('startBtn', { map: m.name, lvl: LEVELS[levelIdx].name, ed: editionIdx ? ' · ' + tr('extTag') : '' });
+}
+function showStart() {
+  renderEditions();
+  renderLevels();
+  updateMapCards();
+  $('bResume').hidden = !(S.running && !S.over);
+  $('ovEnd').hidden = true; $('ovStart').hidden = false;
+  ui.dirty = true;
+}
+const edSuffix = () => S.edition ? ' · ' + EDITIONS[S.edition].name : '';
+function subText() {
+  return ui.inGame ? tr('subGame', { n: S.mapIdx + 1, map: MAPS[S.mapIdx].name, lvl: LEVELS[S.level].name, ed: edSuffix() }) : tr('subIdle');
+}
+function startGame(idx) {
+  ensureAudio();
+  resetState(idx);
+  ui.inGame = true; ui.end = null;
+  $('ovStart').hidden = true; $('ovEnd').hidden = true;
+  banner(tr('mapBanner', { map: MAPS[idx].name }), 3);
+  $('sub').textContent = subText();
+}
+$('bStart').addEventListener('click', () => startGame(chosenMap));
+$('bNext').addEventListener('click', () => { chosenMap = S.mapIdx + 1; startGame(chosenMap); });
+$('bResume').addEventListener('click', () => { $('ovStart').hidden = true; S.paused = false; ui.dirty = true; });
+$('bAgain').addEventListener('click', () => startGame(S.mapIdx));
+$('bMaps').addEventListener('click', () => { chosenMap = S.mapIdx; showStart(); });
+
+function endGame(win) {
+  if (S.over) return;
+  S.over = true; S.running = false; S.paused = false; S.build = null; S.sel = null;
+  const m = MAPS[S.mapIdx], stars = win ? starsFor(S.lives) : 0;
+  const wave = win ? WAVES.length : S.wave;
+  saveBest(recKey(m.id, S.level, S.edition), { win, wave, stars, score: (win ? 10000 : 0) + wave * 100 + S.lives });
+  ui.end = { win, stars, wave };
+  renderEnd();
+  $('ovEnd').hidden = false;
+  sfx(win ? 'win' : 'lose'); ui.dirty = true;
+}
+// The end sheet is filled from ui.end, so it can be redrawn in another language.
+function renderEnd() {
+  const e = ui.end; if (!e) return;
+  const m = MAPS[S.mapIdx], next = e.win && S.mapIdx < MAPS.length - 1;
+  $('endEyebrow').textContent = `${m.name} · ${LEVELS[S.level].name}${edSuffix()}`;
+  $('endTitle').textContent = tr(e.win ? 'endTitleWin' : 'endTitleLose');
+  $('endStars').textContent = e.win ? starText(e.stars) : '';
+  $('endStars').hidden = !e.win;
+  let text = e.win ? tr(e.stars === 3 ? 'endWin3' : 'endWin') : tr('endLose', { n: e.wave, A: e.wave === 1 || e.wave === 5 ? 'Az' : 'A' });
+  if (e.win && !next) text += tr('lastMapDone');
+  $('endText').textContent = text;
+  const st = [['st_wave', `${e.wave}/${WAVES.length}`], ['st_walls', S.lives], ['st_kills', S.kills], ['st_towers', S.built]];
+  $('endStats').innerHTML = st.map(([a, b]) => `<div><dt>${tr(a)}</dt><dd>${b}</dd></div>`).join('');
+  $('bNext').hidden = !next;
+  if (next) $('bNext').textContent = tr('nextMapN', { map: MAPS[S.mapIdx + 1].name });
+  $('bAgain').className = next ? 'btn' : 'btn btn-primary';
+}
+
+// ---------- language switch ----------
+function renderLangPickers() {
+  for (const box of document.querySelectorAll('.langs')) {
+    if (!box.children.length) {
+      for (const L of LANGS) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'lang'; b.dataset.lang = L.id; b.lang = L.id;
+        b.title = L.name; b.setAttribute('aria-label', L.name);
+        b.innerHTML = `<svg viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">${L.flag}</svg><span aria-hidden="true">${L.id.toUpperCase()}</span>`;
+        b.addEventListener('click', () => setLang(L.id, true));
+        box.appendChild(b);
+      }
+    }
+    box.setAttribute('aria-label', tr('langAria'));
+    for (const b of box.children) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  }
+}
+function setLang(id, remember) {
+  applyLang(id);
+  if (remember) { try { localStorage.setItem('varvedok.lang', lang); } catch (e) { /* storage is optional */ } }
+  document.documentElement.lang = lang;
+  document.title = tr('title');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = tr(el.dataset.i18nTitle); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.i18nAria)); });
+  $('keys').innerHTML = tr('keys').replace(/\[([^\]]+)\]/g, (m, k) => k === 'N' ? `<kbd id="kMax">${EDITIONS[S.edition].types.length}</kbd>` : `<kbd>${k}</kbd>`);
+  $('sub').textContent = subText();
+  renderLangPickers(); labelShop();
+  if (!$('ovStart').hidden) { renderEditions(); renderLevels(); updateMapCards(); }
+  renderEnd();
+  ui.info = ''; ui.dirty = true;
+}
+let startLang = LOCAL_COPY ? 'hu' : 'en';
+try { const v = localStorage.getItem('varvedok.lang'); if (v && L10N[v]) startLang = v; } catch (e) { /* storage is optional */ }
+
+// ---------- loop ----------
+let lastT = performance.now();
+function frame(now) {
+  const rdt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (S.running && !S.paused) for (let i = 0; i < S.speed && S.running; i++) update(rdt);
+  if (S.banner) { S.banner.life -= rdt; if (S.banner.life <= 0) S.banner = null; }
+  draw(now / 1000);
+  if (ui.dirty || now - ui.last > 200) { ui.last = now; renderPanel(); }
+  requestAnimationFrame(frame);
+}
+
+new ResizeObserver(resize).observe(cv);
+resize();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ui.dirty = true; });
+chosenMap = Math.max(0, MAPS.findIndex(m => !(loadBest()[recKey(m.id, levelIdx, editionIdx)] || {}).win));
+setLang(startLang, false);
+showStart();
+renderPanel();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
